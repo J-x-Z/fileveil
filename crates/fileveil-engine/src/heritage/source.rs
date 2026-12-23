@@ -17,8 +17,10 @@ fn comment(path: &Path) -> Option<&'static [u8]> {
     let extension = path.extension()?.to_str()?.to_ascii_lowercase();
     match extension.as_str() {
         "rs" | "c" | "h" | "cc" | "cpp" | "hpp" | "cs" | "java" | "go" | "swift" | "js" | "ts"
-        | "jsx" | "tsx" | "kt" | "kts" => Some(b"// "),
-        "py" | "sh" | "bash" | "zsh" | "toml" | "yaml" | "yml" | "r" | "rb" | "pl" => Some(b"# "),
+        | "jsx" | "tsx" | "kt" | "kts" | "aeth" => Some(b"// "),
+        "ath" | "py" | "sh" | "bash" | "zsh" | "toml" | "yaml" | "yml" | "r" | "rb" | "pl" => {
+            Some(b"# ")
+        }
         "lua" | "sql" => Some(b"-- "),
         "ini" | "cfg" => Some(b"; "),
         _ => None,
@@ -166,6 +168,8 @@ mod tests {
     fn carriers_preserve_exact_bytes_and_language_prefixes() {
         for (name, source, prefix) in [
             ("a.rs", "fn main() {}", "// "),
+            ("a.aeth", "fn main() -> i32 {return 0;}", "// "),
+            ("a.ath", "def main() -> int:\r\n    return 0\r\n", "# "),
             ("a.py", "#!/usr/bin/env python3\nprint('你好')\n", "# "),
             ("a.toml", "[package]\r\nname = 'sample'\r\n", "# "),
             ("a.yaml", "value: |\n  text\n", "# "),
@@ -216,5 +220,3 @@ mod tests {
         assert!(validate_path(&python, Path::new("a.rs")).is_err());
     }
 }
-
-// FVPROV1 8266 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhMWMxZTNlNjVkZWEwNjc4MGVmNjA2N2NkMzhkYTEyYzUzODdkZjMzMDgwNmVhYWViMDg1YjNkMzExNGZmMGI4IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL2hlcml0YWdlL3NvdXJjZS5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImEwMDU4YjNmMDNhZDg2ZWY4MjlmNWFlNzA0ZTliNzRlOTI2MGZmYzIyMTZhN2JlOWUyM2ZhMGMyNTMxMmI3YzNjNTUwNjFiMjJjNTNhNDlhY2U1MzJhYzJhNTFlZmYzN2I1OGQ0NDkyOGE5Y2U4M2I4NWJkZmQ4Y2NjYmY5ZDA5In1dfV0= FVPROV1-END

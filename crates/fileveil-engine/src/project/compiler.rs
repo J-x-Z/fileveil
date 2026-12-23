@@ -71,10 +71,13 @@ pub(super) fn compile(
                 matches!(extension.as_str(), "c" | "cc" | "cpp" | "cxx" | "c++")
             }
             CompilerBackend::LlvmIr => extension == "ll",
+            CompilerBackend::AetherSource => {
+                matches!(extension.as_str(), "aeth" | "ath") && compiler.target_triple.is_none()
+            }
         };
         if !valid {
             return Err(Error::Unsupported(
-                "Compiler target backend does not match a supported C/C++ or textual LLVM input"
+                "Compiler target backend does not match a supported C/C++, native AetherLang or textual LLVM input"
                     .into(),
             ));
         }
@@ -196,5 +199,3 @@ pub(super) fn asserted_time() -> Result<String> {
         .as_secs();
     Ok(format!("unix:{seconds}"))
 }
-
-// FVPROV1 8376 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJmZjcyMWYzYTk2ODJlZTUyYjQzOTgwZTBjZDBkMWNjY2Q4YmI3OTkyNmUxZWEwNjJjZTNkYzM4OWU4N2UwOTgyIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3Byb2plY3QvY29tcGlsZXIucnMifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI1ZmZkNmEzNDBiNDAxNzIzNDBlZDViODQxZGI3YTFjOWYyN2UzYmZiNTNjZTUzMjA2YTc3YmYzYWE0ZGFkMTAzMGQ0YTk4OGQ0NDhlY2I1MjY5MmRkZDVjYjg2MDAyOWJlZjQwOWZhOTM3ZTA5ZTNhYzVlZTQ0MTg0YmY1OWIwYSJ9XX1d FVPROV1-END

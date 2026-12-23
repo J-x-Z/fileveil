@@ -262,7 +262,7 @@ fn validate_policy(config: &CiConfig) -> Result<()> {
         .filter(|compiler| !compiler.targets.is_empty())
         .ok_or_else(|| {
             Error::Unsupported(
-                "Compiler and Hybrid CI require explicitly selected C/C++ or LLVM targets".into(),
+                "Compiler and Hybrid CI require explicitly selected C/C++, native AetherLang or LLVM targets".into(),
             )
         })?;
     if compiler.targets.len() > 16
@@ -299,6 +299,9 @@ fn validate_policy(config: &CiConfig) -> Result<()> {
                 matches!(extension.as_str(), "c" | "cc" | "cpp" | "cxx" | "c++")
             }
             CompilerBackend::LlvmIr => extension == "ll",
+            CompilerBackend::AetherSource => {
+                matches!(extension.as_str(), "aeth" | "ath") && compiler.target_triple.is_none()
+            }
         };
         if !relative(&target.input)
             || !relative(&target.output)
@@ -307,7 +310,7 @@ fn validate_policy(config: &CiConfig) -> Result<()> {
             || target.output == Path::new(".")
             || !names.insert(target.output.to_string_lossy().to_lowercase())
         {
-            return Err(Error::Input("CI compiler targets require distinct repository-relative C/C++ or LLVM input and release output paths".into()));
+            return Err(Error::Input("CI compiler targets require distinct repository-relative C/C++, native AetherLang or LLVM input and release output paths".into()));
         }
     }
     Ok(())
@@ -353,6 +356,37 @@ mod tests {
 #[cfg(test)]
 mod policy_tests {
     use super::*;
+    #[test]
+    fn aether_ci_is_native_and_extension_bound() {
+        let mut config = CiConfig {
+            work_id: "aether-ci".into(),
+            author: "Author".into(),
+            policy: RegistryPolicy::CompilerWatermark,
+            compiler: Some(RegistryCompilerConfig {
+                targets: vec![super::super::registry::RegistryCompilerTarget {
+                    input: "app/main.ath".into(),
+                    output: "bin/app".into(),
+                    backend: CompilerBackend::AetherSource,
+                }],
+                llvm_directory: Some("/sdk/llvm".into()),
+                plugin_path: Some("/sdk/pass".into()),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert!(
+            generate(&config)
+                .unwrap()
+                .config_json
+                .contains("aether_source")
+        );
+        config.compiler.as_mut().unwrap().target_triple = Some("other".into());
+        assert!(generate(&config).is_err());
+        let c = config.compiler.as_mut().unwrap();
+        c.target_triple = None;
+        c.targets[0].input = "src/main.c".into();
+        assert!(generate(&config).is_err());
+    }
     #[test]
     fn selected_policy_and_explicit_empty_asset_rules_survive_pure_generation() {
         let config = CiConfig {
@@ -400,5 +434,3 @@ mod policy_tests {
         assert_eq!(parsed.rules, config.rules);
     }
 }
-
-// FVPROV1 15712 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI4ODVhMzE0OTA5YmI4ODhkNmI0MGJjZmQyMTQ5YjIxNjlhZjM1ZGY2ZTllMDFlYTAzZDRkNzNiNGUyM2UwNjA3IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3Byb2plY3QvY2kucnMifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiIwZmQwNmNjMGI5ZWFkYjRhZWNhMWNjYjA2OWIyZjc3MmI1ZWU3Njc5Y2Y2OGE0NGMyMmRhOGQ2YTQ4NDQxY2E4YjIyZGZkZjc4YzQyNjA4MWI0YzkyNWE2YTFhNTMzN2IyMjkzNzhiMjhkZmY4YTE5M2MxMjliZWQ4YzdmNDEwMCJ9XX1d FVPROV1-END

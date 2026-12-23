@@ -288,6 +288,25 @@ def prepare(args):
             ir, baseline = work / f"{index:04}.ll", work / f"{index:04}{'.exe' if os.name == 'nt' else ''}"
             if target["backend"] == "llvm_ir":
                 shutil.copyfile(source, ir)
+            elif target["backend"] == "aether_source":
+                # SDK selection belongs to the runner, never the project file.
+                selected = os.environ.get("FILEVEIL_AETHC") or shutil.which("aethc")
+                if not selected or not Path(selected).is_absolute():
+                    raise ValueError("Install a trusted AetherLang 0.3.2 SDK on the preparation runner")
+                frontend = Path(selected).resolve(strict=True)
+                if frontend.is_relative_to(root.resolve()) or frontend.is_relative_to(work.resolve()):
+                    raise ValueError("The AetherLang runner SDK must be outside the project")
+                identifier = checked([frontend, "-V"], work)["stdout_sha256"]
+                if identifier not in {hashlib.sha256(v).hexdigest() for v in (b"aethc 0.3.2\n", b"aethc 0.3.2\r\n")}:
+                    raise ValueError("Only aethc 0.3.2 is validated")
+                opt = config["compiler"].get("optimization")
+                level = "-O3" if opt in ("O3", "LTO") else "-" + opt if opt in ("O0", "O1") else "-O2"
+                entry = work / ("entry" + source.suffix.lower())
+                shutil.copyfile(source, entry)
+                checked([frontend, "build", entry.name, "--backend", "llvm", level,
+                         "-I", source.parent, "--emit-llvm", "-o", ir.resolve()], work)
+                if sha(entry, MAX_IR) != source_sha:
+                    raise ValueError("Staged AetherLang entry changed")
             else:
                 checked([chain[language], *flags(config), "-S", "-emit-llvm", "-O0", "-Xclang", "-disable-O0-optnone", source, "-o", ir], root)
             checked([chain[language], *flags(config), *optimization(config), ir, "-o", baseline], root)
@@ -444,5 +463,3 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"FileVeil compiler stage failed ({error})", file=sys.stderr)
         sys.exit(1)
-
-# FVPROV1 24588 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJlOGQ4ZWRhNjc5OTcyYjQzNTg0YThhYjE0Y2JkOTE1YjgyNmU0YTM0YmMyMWIyN2MwN2NiNmRkZGYyNDUzNjY2IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL3Rvb2xzL3Byb2plY3QtY2ktY29tcGlsZXIucHkifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiJmOGQxODEwZjI1MGUyMTQzYjViYzE1OTYwZmYyYTVmOTlkZDMxNGFhM2EyZWI3NjkwYTk4Y2FjNDZiMzRiMzE0YTUzOTQ0NjliMjllYWRlMDc0NjkwODE0NjQ3MjhhMGJkM2JlNDg2NjE5MTIzYmJhMGY4NDYyMjQxNDIxNWQwNiJ9XX1d FVPROV1-END

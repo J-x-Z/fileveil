@@ -66,9 +66,10 @@ def validate_policy(config):
         source = relative_name(target["input"])
         output = relative_name(target["output"])
         extension = Path(source).suffix.lower()
-        if (target["backend"] not in ("clang_source", "llvm_ir") or output.casefold() in outputs
+        if (target["backend"] not in ("clang_source", "llvm_ir", "aether_source") or output.casefold() in outputs
                 or target["backend"] == "clang_source" and extension not in (".c", ".cc", ".cpp", ".cxx", ".c++")
-                or target["backend"] == "llvm_ir" and extension != ".ll"):
+                or target["backend"] == "llvm_ir" and extension != ".ll"
+                or target["backend"] == "aether_source" and (extension not in (".aeth", ".ath") or compiler.get("target_triple") is not None)):
             raise ValueError("CI compiler target backend, extension or output alias is invalid")
         outputs.add(output.casefold())
     if compiler.get("optimization", "") not in ("", "O0", "O1", "O2", "O3", "Os", "Oz", "LTO"):
@@ -675,5 +676,3 @@ if __name__ == "__main__":
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print(f"FileVeil postprocessing failed ({error})", file=sys.stderr)
         sys.exit(1)
-
-# FVPROV1 41782 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiIxNTZkODE1YjcyOWMyMjNmODQ2MjFlZmJlZTQ4MDFhOGNmNDAzNDIxYzdhMTVhOTFmOGQxODEzMWViZDE0MzgwIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL3Rvb2xzL3Byb2plY3QtcG9zdHByb2Nlc3MucHkifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiIwYTYzYzhkM2MwZTgzZDc3YjJmZmRhZGM4YzdmNDk2NGE0NThiMjgxNzQyMjY5ZmIzMTliODcyMzk1Yjg2ZGViNGVlN2FjMTk0NTI5YzM0NDFkODM0OGZhNWRkOWU1ZmFhZTU5MTVhNTI2YmQxNTk4ZmYzNTIyZmViNGRhYzkwOSJ9XX1d FVPROV1-END

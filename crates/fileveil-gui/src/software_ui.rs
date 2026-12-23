@@ -219,6 +219,7 @@ impl SoftwarePanel {
             egui::CollapsingHeader::new(if forensics {t(language,"分析工具与验证参数","Analysis tools and verification")}else{t(language,"编译工具与验证参数","Compiler tools and verification")}).show(ui,|ui| {
                 optional_path(ui,language,"LLVM 工具目录","LLVM tool directory",&mut self.request.llvm_directory,true);
                 if !forensics {
+                optional_path(ui,language,"AetherLang 编译器（可选）","AetherLang compiler (optional)",&mut self.request.aethc,false);
                 optional_path(ui,language,"LLVM Pass（插件或驱动）","LLVM pass (plugin or driver)",&mut self.request.plugin_path,false);
                 ui.horizontal(|ui| {
                     ui.label(t(language,"优化级别","Optimization"));
@@ -305,6 +306,7 @@ impl SoftwarePanel {
         if forensics {
             request.mode = SoftwareMode::Structure;
             request.plugin_path = None;
+            request.aethc = None;
             request.target_triple = None;
             request.compiler_arguments.clear();
         } else {
@@ -591,5 +593,3 @@ mod tests {
         }
     }
 }
-
-// FVPROV1 26944 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI3YTA5NGMzZGM3ZTc0MTg4NzdlZjQ3MTU5ZGNjZTFmM2M1YTllMjc5OTlkYjI3ODgyNDZmMzdjNDJjZjIxOGE4IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1ndWkvc3JjL3NvZnR3YXJlX3VpLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiZjFlODlhODA2MDE3NzMyMjA3NGFhYTQ1NDA4NGU4ZTllYjA3NDY0NTc0ZDhjOWQ4M2FhZTJkOWI2MTEzYWUxOTc3YjdjMjIxMzhjMjY5NzE0MzY4MjA2OTY2MDU0YjczZmVjOTllY2Y2YmM0ZjE2ZDNhM2JiZTUzNGQxNTA2MDEifV19XQ== FVPROV1-END

@@ -276,7 +276,36 @@ fn noise_grid(image: &RgbImage) -> NoiseGrid {
     }
 }
 
+#[cfg(feature = "aether")]
 pub(super) fn correlation(first: &[f64], second: &[f64]) -> Option<f64> {
+    crate::aether::correlation(first, second)
+}
+
+#[cfg(not(feature = "aether"))]
+pub(super) fn correlation(first: &[f64], second: &[f64]) -> Option<f64> {
+    reference_pearson(first, second)
+}
+
+#[cfg(all(test, feature = "aether"))]
+#[test]
+fn aether_correlation_matches_the_portable_image_lab() {
+    for n in [0, 15, 16, 63, 256, 9216] {
+        let a: Vec<f64> = (0..n).map(|i| ((i * 19 % 47) as f64) - 20.0).collect();
+        let b: Vec<f64> = (0..n).map(|i| ((i * 31 % 13) as f64) - 8.0).collect();
+        for other in [&a, &b, &vec![0.0; n]] {
+            let reference = reference_pearson(&a, other);
+            let native = correlation(&a, other);
+            assert_eq!(reference.is_some(), native.is_some());
+            if let Some(x) = reference {
+                assert!((x - native.unwrap()).abs() < 1e-12);
+            }
+        }
+        assert!(correlation(&a, &[]).is_none());
+    }
+}
+
+#[cfg(any(test, not(feature = "aether")))]
+fn reference_pearson(first: &[f64], second: &[f64]) -> Option<f64> {
     if first.len() != second.len() || first.len() < 16 {
         return None;
     }
@@ -383,5 +412,3 @@ fn jpeg_structure(data: &[u8]) -> Option<JpegStructure> {
         progressive,
     })
 }
-
-// FVPROV1 13325 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI1YzgyMTMxZDUyZDQ1YjNhMjJmYjkyMzRjZDQ2MzljZDMxMzA1YmQxOGNmYzE4MWI0YTgxODE5ZGViODEwYjliIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL2xhYi9zaWduYWxzLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiNzgyZjZlMjk0MGE2NDIxNDI0ODk0YjA5OWYzNDg5MmFkZmY4NjBmMGI2ZDRkMjdhYzNmN2Y0NDljNThjZjgzYjZkY2NmNzhiZTg2Y2JmZTQxNTdhYmQ4MzVjMWVkNjYyM2VjM2EyNDBmZTIyNGVjNGU2N2U0MTA2YzA4MzgyMDgifV19XQ== FVPROV1-END

@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MPL-2.0
+// Static, bounded C ABI. All arrays belong to the caller. No file access,
+// signing keys, dynamic libraries or execution of the incoming QISA program.
+use result::Result;
+use device_image::device_validate;
+use quantum::{QuantumState, QuantumGate, quantum_apply, quantum_state_new, quantum_state_free};
+use qisa::{QImage, QWord, qisa_load, qisa_free, QA_BRANCH, QA_JUMP};
+extern "C" { fn sqrt(x:f64)->f64; }
+
+// The same centered correlation used by the FileVeil image difference lab.
+#[no_mangle]
+fn fv_aether_correlation(x:*f64,y:*f64,n:u64,out:*f64)->i32 {
+    if n<16 || x==0 as *f64 || y==0 as *f64 || out==0 as *f64 {return 1;}
+    let mut sx:f64=0.0;
+    let mut sy:f64=0.0;
+    let mut i:u64=0;
+    while i<n {sx+=x[i];sy+=y[i];i+=1;}
+    let mx:f64=sx/(n as f64);
+    let my:f64=sy/(n as f64);
+    let mut xy:f64=0.0;
+    let mut xx:f64=0.0;
+    let mut yy:f64=0.0;
+    i=0;
+    while i<n {
+        let a:f64=x[i]-mx;
+        let b:f64=y[i]-my;
+        xx+=a*a;
+        yy+=b*b;
+        xy+=a*b;
+        i+=1;
+    }
+    let den:f64=sqrt(xx*yy);
+    if !(den>1e-12) {return 1;}
+    out[0]=xy/den;
+    return 0;
+}
+
+// Validate an SDK accelerator image without loading a GPU driver or a kernel.
+#[no_mangle]
+fn fv_aether_device(data:*u8,len:u64,backend:i32)->i32 {
+    return device_validate(data,len,backend);
+}
+
+// Negative means the SDK rejected the entire image. Never allocate a state
+// vector of the submitted width. Branches can enter an adjacent pair, so
+// signing is still available but a branch excludes all order changes.
+#[no_mangle]
+fn fv_aether_pairs(bytes:*u8,len:u64,positions:*u32,capacity:u32)->i32 {
+    if len<32 || len>2097184 || positions==0 as *u32 || capacity>256 {return -10;}
+    let mut bad:u32=0;
+    let im:*QImage=match qisa_load(bytes,len,&mut bad as *u32) {
+        Result::Ok(p)=>p, Result::Err(_) => {return -10;},
+    };
+    let count:u32=im.header.count;
+    let mut pc:u32=0;
+    let mut used:u32=0;
+    while pc<count {
+        let a:QWord=im.code[pc];
+        if a.op==QA_JUMP || a.op==QA_BRANCH {
+            qisa_free(im);return 0;
+        }
+        // Partition runs of like single-wire gates into fixed pairs. A
+        // swap cannot change the partition, data dependencies, or angle
+        // slots. Never cross an allocation, yield, observation or reset.
+        if used<capacity && a.op>=1 && a.op<=7 && pc+1<count {
+            let b:QWord=im.code[pc+1];
+            if b.op==a.op && a.c==b.c {
+                if a.a!=b.a {positions[used]=pc;used+=1;}
+                pc+=2;
+                continue;
+            }
+        }
+        pc+=1;
+    }
+    qisa_free(im);
+    return used as i32;
+}
+
+// Length-16 Hadamard words carry 4 public fingerprint bits per block.
+// An independent verifier in Rust checks every returned coefficient.
+#[no_mangle]
+fn fv_aether_word(symbol:u32)->u32 {
+    if symbol>=16 {return 65536;}
+    let mut i:u32=0;
+    let mut word:u32=0;
+    while i<16 {
+        let x:u32=i&symbol;
+        let y:u32=x^(x>>2);
+        let parity:u32=(y^(y>>1))&1;
+        word=word|(parity<<i);
+        i+=1;
+    }
+    return word;
+}
+
+fn fv_hadamards(state:*QuantumState)->i32 {
+    let mut i:u32=0;
+    while i<4 {
+        let status:i32=quantum_apply(state,QuantumGate{kind:1,target:i,control:0,angle:0.0});
+        if status!=0 {return status;}
+        i+=1;
+    }
+    return 0;
+}
+
+// Simulate H^4 D(signs) H^4 |0>. Signed amplitudes matter: probabilities
+// alone conflate a word and its inverse. This is a software cross-check,
+// never a signature, RNG, access decision, or execution of a client gate.
+#[no_mangle]
+fn fv_aether_spectrum(word:u32,out:*f64,count:u32)->i32 {
+    if word>=65536 || count!=16 || out==0 as *f64 {return 1;}
+    let st:*QuantumState=match quantum_state_new(4,4) {
+        Result::Ok(s)=>s, Result::Err(_) => {return 2;},
+    };
+    let mut rc:i32=fv_hadamards(st);
+    let mut i:u32=0;
+    if rc==0 {
+        while i<16 {
+            if ((word>>i)&1)==1 {
+                st.amplitudes[i].re= -st.amplitudes[i].re;
+                st.amplitudes[i].im= -st.amplitudes[i].im;
+            }
+            i+=1;
+        }
+        rc=fv_hadamards(st);
+    }
+    if rc==0 {
+        i=0;
+        while i<16 {out[i]=st.amplitudes[i].re;i+=1;}
+    }
+    quantum_state_free(st);
+    return rc;
+}

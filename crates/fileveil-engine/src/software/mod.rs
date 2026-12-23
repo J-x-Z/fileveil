@@ -34,6 +34,9 @@ pub fn capabilities() -> serde_json::Value {
             "languages": ["C", "C++", "Rust"],
             "scope": "named CMake or Cargo executable targets; independent extraction and optional behavior comparison; final artifact binding requires project manifest"
         },
+        "aetherlang_llvm": {"status":"experimental","compiler":"aethc 0.3.2",
+            "extensions":[".aeth",".ath"],"native_only":true,"stages":["compiler","ir"],
+            "scope":"entry file and canonical LLVM IR, including compiled imports. Final byte identity requires separate verification"},
         "rustc_llvm_plugin": {"status": "unsupported", "reason": "no validated stable rustc plugin ABI; the Cargo companion workflow does not inject a rustc pass"},
         "unknown_watermark_detection": {"status": "not_assessed"},
         "arbitrary_semantic_equivalence": {"status": "not_assessed"},
@@ -81,6 +84,8 @@ pub struct SoftwareRequest {
     pub version: String,
     pub created_at: String,
     pub llvm_directory: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aethc: Option<PathBuf>,
     pub plugin_path: Option<PathBuf>,
     pub optimization: String,
     pub target_triple: Option<String>,
@@ -108,6 +113,7 @@ impl Default for SoftwareRequest {
             version: String::new(),
             created_at: String::new(),
             llvm_directory: None,
+            aethc: None,
             plugin_path: None,
             optimization: "O2".into(),
             target_triple: None,
@@ -158,5 +164,3 @@ mod capability_tests {
         );
     }
 }
-
-// FVPROV1 5576 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI3NGVkYjI5NDgzMTNiMTA5MmNiMDA0NjA1YjM0NzU0NzYwZmRlNTE1ZmZiNmI0NTBkMTVkZmE4MjAyYzliM2IwIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3NvZnR3YXJlL21vZC5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImQyMjcyNjY3NjE2ZmJiMTc4ZDUzNGZjODBhOGJmNDIyM2U4M2FhZjU2MmFiYjcyN2U1Zjk2YzkxZmYxMWI0ODEwN2E4YzRiNjM0NGZhMTEyY2YxYzNiNmNmZDBhM2UzM2NkZGRmMGU2NDA2YTBlYWEzZGFiMzYxNDg2ZDg2MTA1In1dfV0= FVPROV1-END

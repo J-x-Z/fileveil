@@ -192,6 +192,20 @@ pub(super) fn run(
     }
     let original = Snapshot::open(&request.input_path, limits)?;
     let mut report = base_report(request, &original);
+    let entry = if request.action == SoftwareAction::Clean {
+        request.reference_path.as_deref()
+    } else {
+        Some(&*request.input_path)
+    };
+    if let Some(ext) = entry.and_then(aether_extension)
+        && matches!(
+            request.action,
+            SoftwareAction::Mark | SoftwareAction::Clean | SoftwareAction::Lab
+        )
+        && matches!(request.mode, SoftwareMode::Compiler | SoftwareMode::Ir)
+    {
+        details_mut(&mut report)["aether_frontend"] = json!({"compiler":"aethc 0.3.2","source_syntax":ext,"source_binding":"entry_sha256_and_canonical_llvm_ir","target":"native"});
+    }
     let work = scratch(&request.input_path, request.output_path.as_deref())?;
     match request.action {
         SoftwareAction::Inspect | SoftwareAction::Detect | SoftwareAction::Verify => {
@@ -563,6 +577,121 @@ fn flags(request: &SoftwareRequest, work: &Path, cancelled: &AtomicBool) -> Resu
     Ok(flags)
 }
 
+fn aether_extension(path: &Path) -> Option<&'static str> {
+    match path.extension()?.to_str()?.to_ascii_lowercase().as_str() {
+        "aeth" => Some("aeth"),
+        "ath" => Some("ath"),
+        _ => None,
+    }
+}
+
+// Compiling an explicit local source is a separate operation from loading
+// or verifying a package. No compiler is ever selected by the package.
+fn aether_compiler(request: &SoftwareRequest, root: &Path, work: &Path) -> Result<PathBuf> {
+    let explicit = request
+        .aethc
+        .clone()
+        .or_else(|| std::env::var_os("FILEVEIL_AETHC").map(PathBuf::from));
+    if let Some(path) = explicit {
+        if !path.is_absolute() || !path.is_file() {
+            return Err(Error::Input(
+                "Select an absolute path to a trusted aethc executable".into(),
+            ));
+        }
+        return fs::canonicalize(path)
+            .map_err(|_| Error::Input("Cannot resolve the selected AetherLang compiler".into()));
+    }
+    let mut dirs = Vec::new();
+    if let Some(home) = std::env::var_os("HOME") {
+        dirs.push(PathBuf::from(home).join(".local/bin"));
+    }
+    if let Some(paths) = std::env::var_os("PATH") {
+        dirs.extend(std::env::split_paths(&paths));
+    }
+    dirs.into_iter()
+        .filter(|d| d.is_absolute())
+        .map(|d| d.join(format!("aethc{}", std::env::consts::EXE_SUFFIX)))
+        .filter(|p| p.is_file() && !p.starts_with(work) && !p.starts_with(root))
+        .filter_map(|p| fs::canonicalize(p).ok())
+        .find(|p| !p.starts_with(root) && !p.starts_with(work))
+        .ok_or_else(|| {
+            Error::Unsupported(
+                "Install AetherLang 0.3.2 or select its trusted aethc with --aethc".into(),
+            )
+        })
+}
+
+fn aether_ir(
+    request: &SoftwareRequest,
+    limits: &Limits,
+    source_path: &Path,
+    source: &Snapshot,
+    work: &Path,
+    cancelled: &AtomicBool,
+) -> Result<PathBuf> {
+    if request.target_triple.is_some() {
+        return Err(Error::Unsupported(
+            "AetherLang compilation currently requires a native target".into(),
+        ));
+    }
+    let ext = aether_extension(source_path)
+        .ok_or_else(|| Error::Input("Expected an AetherLang source".into()))?;
+    let root = source_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
+        .canonicalize()
+        .map_err(|_| Error::Input("Aether module root is unavailable".into()))?;
+    let compiler = aether_compiler(request, &root, work)?;
+    let version = tools::run(
+        &compiler,
+        &["-V".into()],
+        work,
+        &[],
+        timeout(request)?,
+        cancelled,
+    )?;
+    if version.stdout.trim_ascii() != b"aethc 0.3.2" {
+        return Err(Error::Unsupported(
+            "Use the validated aethc 0.3.2 LLVM frontend for AetherLang source".into(),
+        ));
+    }
+    let name = OsString::from(format!("entry.{ext}"));
+    write_private(&work.join(&name), &source.bytes)?;
+    let output = work.join("base.ll");
+    // Keep a stable module name for canonical-IR verification on clean
+    // rebuilds. The emitted IR also binds changes to imported code.
+    let opt = match request.optimization.as_str() {
+        "O0" => "-O0",
+        "O1" => "-O1",
+        "O3" | "LTO" => "-O3",
+        _ => "-O2",
+    };
+    let args = [
+        OsString::from("build"),
+        name,
+        "--backend".into(),
+        "llvm".into(),
+        opt.into(),
+        "-I".into(),
+        root.into_os_string(),
+        "--emit-llvm".into(),
+        "-o".into(),
+        output.as_os_str().into(),
+    ];
+    tools::run_producing(
+        &compiler,
+        &args,
+        work,
+        &[],
+        timeout(request)?,
+        cancelled,
+        &output,
+        limits.max_file_bytes,
+    )?;
+    Ok(output)
+}
+
 fn base_ir(
     request: &SoftwareRequest,
     limits: &Limits,
@@ -572,6 +701,9 @@ fn base_ir(
     work: &Path,
     cancelled: &AtomicBool,
 ) -> Result<PathBuf> {
+    if aether_extension(source_path).is_some() {
+        return aether_ir(request, limits, source_path, source, work, cancelled);
+    }
     let output = work.join("base.ll");
     if is_ir(source_path) {
         write_private(&output, &source.bytes)?;
@@ -903,6 +1035,9 @@ fn mark_source(
     work: &Path,
     report: &mut Report,
 ) -> Result<()> {
+    if aether_extension(&request.input_path).is_some() {
+        return Err(Error::Unsupported("Use fileveil mark for a signed AetherLang source copy, or --mode compiler to mark its native program".into()));
+    }
     if is_ir(&request.input_path) {
         return Err(Error::Input(
             "Source mode requires C/C++ source input; select IR for LLVM modules".into(),
@@ -2379,5 +2514,3 @@ int main(int argc,char **argv) {
         assert_eq!(fs::read(&source).unwrap(), source_bytes);
     }
 }
-
-// FVPROV1 86294 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhNmJjYzVkN2E0OWRjMWE3ODM2NDgyMTU5ZjI1YzFmMThiMWIyYjlmOGEzYTdmZTI2NDk3MmE4ZTEyYTJlOTczIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3NvZnR3YXJlL3BpcGVsaW5lLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiODA2NjM3NGQ0OGViYzJjYWM0YTBkMzJmN2Q2NWQ3NmMzMGFjZmRhNjkwMWQyNjdjNzU3NTFmNjlhMWIwN2M4NThhMTFkZjM3N2E3MjBkYzVjYWRlMDljZjZkN2FhNmRiY2QxMGY3Y2NlNjU4ODQ2YTc1N2JiMDhkYmQ3YWU2MDMifV19XQ== FVPROV1-END

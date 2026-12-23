@@ -56,6 +56,11 @@ pub struct SoftwareArguments {
     created_at: String,
     #[arg(long)]
     llvm_directory: Option<PathBuf>,
+    #[arg(
+        long,
+        help = "Trusted AetherLang 0.3.2 compiler for .aeth and .ath inputs"
+    )]
+    aethc: Option<PathBuf>,
     #[arg(long)]
     plugin: Option<PathBuf>,
     #[arg(long, default_value = "O2")]
@@ -178,6 +183,11 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
         author: arguments.author.clone(),
         version: arguments.version.clone(),
         created_at: arguments.created_at.clone(),
+        aethc: arguments
+            .aethc
+            .as_deref()
+            .map(super::project_cli::absolute)
+            .transpose()?,
         llvm_directory: arguments
             .llvm_directory
             .as_deref()
@@ -223,5 +233,3 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
         worker: false,
     })
 }
-
-// FVPROV1 8319 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI1MDgwNWI0OWViNjNkZGJjY2YxNDc3OGE4M2JmZDUzYzlmNjE2YjQ3MzFiNDljMTZkMWQ2Zjg5ZDUzNjlmYTllIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1jbGkvc3JjL3NvZnR3YXJlX2NsaS5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6Ijk3NDRlMGY5NzY4NDY4NjAxZGQyOWU2MDkxZDNhNzFkZGVkMmQ5Njc3MTk5MGY3N2IxMzkzOGE0OWJjMmNiNmRkMmU0NGQxNmQ0ZWM2ZmYxMzU4ZjkxZDRmOTA2YzRhNTJlN2UzMjRjNzk2MTM1YjU4OTM2ZGY5NTNiYjhiZTBmIn1dfV0= FVPROV1-END
