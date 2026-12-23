@@ -44,12 +44,14 @@ Some formats support inspection but not every kind of cleanup. See the [format-b
 
 ## Download and run
 
-Download the [v0.7.0-beta.1 Beta packages](https://github.com/J-x-Z/fileveil/releases/tag/v0.7.0-beta.1) for Windows, macOS, Linux, and Android.
+Download the [v0.7.0-beta.2 Beta packages](https://github.com/J-x-Z/fileveil/releases/tag/v0.7.0-beta.2) for Windows, macOS, Linux, and Android.
 
 - **macOS Apple Silicon** — `.dmg` with drag-to-Applications installation, or `.zip`.
 - **Windows x64** — `.exe` installer or portable `.zip`.
 - **Linux x64** — `.deb` package or `.tar.gz`; current binaries require **glibc 2.43+**. Build from source on older systems.
 - **Android ARM64** — `.apk` for Android 8.0/API 26 or later; see the [Android guide](android/README.md).
+
+Desktop packages include the experimental [AetherLang asset tools](docs/PROJECT_SOFTWARE_WATERMARK.md#aetherlang) for signed archives, public receipts and QISA copy fingerprints. Compiling your own programs requires a separate AetherLang SDK.
 
 The macOS build uses an ad-hoc signature and is rejected by Gatekeeper. Windows packages are unsigned and may show an unknown-publisher warning. Public-distribution signing certificates are currently unavailable. Building from source is also supported.
 

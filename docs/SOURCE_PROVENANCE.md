@@ -16,7 +16,7 @@ The public key is in `provenance/release-key.json`. Compare the fingerprint with
 
 Run the inventory verifier from a clean extracted source distribution or clean Git archive. It intentionally rejects additional unlisted files; a development tree containing local Android build outputs or other caches is not a release snapshot.
 
-The Beta uses the asserted date `2026-11-15`. The signatures carry that declaration. Trusted external timestamp evidence can be supplied through FileVeil's RFC 3161 workflow.
+The Beta uses the asserted date `2026-12-23`. The signatures carry that declaration. Trusted external timestamp evidence can be supplied through FileVeil's RFC 3161 workflow.
 
 ## Verify or clean one source file
 
@@ -36,7 +36,7 @@ The publisher keeps the signing key in a local owner-only file outside the track
 python3 tools/mark-source-tree.py \
   --executable target/release/fileveil \
   --key /path/to/private/release-signing.key \
-  --release v0.7.0-beta.1 --created-at 2026-11-15
+  --release v0.7.0-beta.2 --created-at 2026-12-23
 ```
 
 Add `--apply` to stage signatures, verify them, test byte-exact Clean roundtrips and update the project files. The tool also writes `provenance/source-catalog.toml` and `provenance/source-catalog.evidence.json`. Commit the verified tree before tagging a release. Editing published source requires a new signed distribution.

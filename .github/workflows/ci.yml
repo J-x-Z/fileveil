@@ -431,8 +431,43 @@ jobs:
                   if original.suffix in (".jpg", ".png"):
                       assert report["integrity"]["pixel_equal"] is True, report
                   print(name, arguments[0], report["result"])
+      - name: Verify the AetherLang compiler for desktop packages
+        shell: python {0}
+        run: |
+          import hashlib, os, pathlib, platform, shutil, subprocess, tarfile, tempfile, zipfile
+          # Release inputs are pinned per native runner. Only the static module ships.
+          target = (platform.system(), platform.machine().lower())
+          suffix, digest = {
+              ('Darwin', 'arm64'): ('macos-arm64.tar.gz', '510b88a71cbd3f41b1bf303c5a82ce4d73d34cb53581223336c8c3b735f74671'),
+              ('Linux', 'x86_64'): ('linux-x86_64.tgz', 'f9c971b0067368bb31b8994b6eb23b7d4621a00533c5ca4326166ac24de12629'),
+              ('Windows', 'amd64'): ('windows-x86_64.zip', '315de52a602f9d9b44255c6dd5a579b74cfa1f423db14d470a656ec295e6158a'),
+          }[target]
+          root = pathlib.Path(tempfile.mkdtemp(prefix='fv-sdk-', dir=os.environ['RUNNER_TEMP'])).resolve()
+          name = 'aetherlang-v0.3.3-' + suffix
+          archive = root / name
+          url = 'https://github.com/J-x-Z/AetherLang/releases/download/v0.3.3/' + name
+          subprocess.run(['curl', '--proto', '=https', '--proto-redir', '=https', '-fsSL', '--retry', '3',
+                          '--max-time', '120', '--max-filesize', '70000000', '-o', str(archive), url], check=True)
+          with archive.open('rb') as data:
+              if hashlib.file_digest(data, 'sha256').hexdigest() != digest:
+                  raise SystemExit('AetherLang SDK digest mismatch')
+          if archive.suffix == '.zip':
+              with zipfile.ZipFile(archive) as sdk:
+                  sdk.extractall(root)
+          else:
+              with tarfile.open(archive, 'r:gz') as sdk:
+                  sdk.extractall(root, filter='data')
+          compiler = root / name.removesuffix('.tar.gz').removesuffix('.tgz').removesuffix('.zip') / (
+              'aethc.exe' if os.name == 'nt' else 'aethc-native')
+          if not shutil.which('clang') or not (compiler.parent / 'stdlib/qisa.aeth').is_file():
+              raise SystemExit('Desktop release requires Clang and the AetherLang standard library')
+          subprocess.run([compiler, '-V'], check=True, timeout=15)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              print(f'FILEVEIL_AETHC={compiler}', file=env)
+      - name: Test native Aether asset processing
+        run: cargo test --locked -p fileveil-engine --features aether --lib aether
       - name: Build desktop release
-        run: cargo build --locked --release -p fileveil-gui -p fileveil-cli
+        run: cargo build --locked --release -p fileveil-gui -p fileveil-cli --features aether
       - name: Windows CI software OpenGL renderer
         if: runner.os == 'Windows'
         shell: pwsh
@@ -537,6 +572,36 @@ jobs:
           environment.pop('FILEVEIL_QPDF', None)
           capabilities = json.loads(subprocess.check_output([str(executable), 'capabilities', '--json'], env=environment, text=True))
           assert capabilities['pdf']['available'] is True, capabilities['pdf']
+          assert capabilities['software_watermark']['aether_package']['native_qisa_adk'] is True
+          # Use a bounded, two-wire QISA v1 program. No SDK or signing secrets are needed at runtime.
+          import struct, tempfile
+          environment.pop('FILEVEIL_AETHC', None)
+          with tempfile.TemporaryDirectory(prefix='fv-asset-') as tmp:
+              def fv(*args):
+                  data = subprocess.check_output([str(executable.resolve()), '--json', *args],
+                                                 cwd=tmp, env=environment, timeout=90)
+                  result = json.loads(data)
+                  assert result['result'] == 'verified_within_scope'
+                  return result['advanced']
+              folder = pathlib.Path(tmp)
+              ops = [(11, 0), (11, 1), (12, 0), (12, 1)] + [(1, 0), (1, 1)] * 256
+              ops += [(18, 0), (16, 0), (16, 1), (17, 0), (17, 1), (20, 0)]
+              raw = struct.pack('<8I', 0x31495141, 1, 32 + len(ops) * 24, 2, 0, len(ops), 0, 0)
+              raw += b''.join(struct.pack('<4I', opcode, wire, 0, 0) for opcode, wire in ops)
+              raw += b''.join(struct.pack('<2I', i+1, 1) for i in range(len(ops)))
+              (folder / 'original.aqi').write_bytes(raw)
+              key = fv('heritage-keygen', '-o', 'test.key')['heritage']['public_key']
+              (folder / 'anchors.json').write_text(json.dumps([key]), encoding='utf-8')
+              fv('software', 'mark', 'original.aqi', '--encrypt', '--key', 'test.key',
+                 '--work-id', 'native-release-test', '--copy-id', 'test-1', '-o', 'test.fva')
+              fv('software', 'extract', 'test.fva', '--key', 'test.key', '-o', 'issued.aqi')
+              fv('software', 'proof', 'test.fva', '--key', 'test.key', '-o', 'test.fvap')
+              proof = fv('software', 'verify', 'test.fvap', '--reference', 'issued.aqi', '--trusted-keys', 'anchors.json')
+              assert proof['software']['aether']['trust'] == 'trusted'
+              fv('software', 'clean', 'test.fva', '--key', 'test.key', '-o', 'restored.aqi')
+              assert (folder / 'issued.aqi').read_bytes() != raw
+              assert (folder / 'restored.aqi').read_bytes() == (folder / 'original.aqi').read_bytes() == raw
+              print('Packaged QISA watermark, trusted receipt and exact restoration passed')
           subprocess.run([sys.executable, 'tools/check-report-schemas.py', '--executable', str(executable)], env=environment, check=True, timeout=120)
           original = pathlib.Path('work/ci-fixtures/jpeg_exif_gps_author.jpg')
           original_hash = hashlib.sha256(original.read_bytes()).hexdigest()
@@ -626,4 +691,4 @@ jobs:
             ~/.cargo/git
           key: ${{ steps.cargo-cache.outputs.cache-primary-key }}
 
-# FVPROV1 36478 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI5Y2ZmMGYzNmEyY2Y5YWM1ZjQ4MmFmYzE2MjUxOGIzOWJlMWVlMzUwMDFmYjA4NDRjZjUwNThjOTJjNDNjNDI5IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLy5naXRodWIvd29ya2Zsb3dzL2NpLnltbCJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImU3ZTcxYjM2ZDA3ZTE2OTE3OTRlMGUxMDQ1MGU4OTVmMTU0NTBkOWJiODBmNTc4NjFkZTA3OTA1NjZhZDViYWVkMGVkOGNjN2Q1Zjg0MWQ2NDdjZmUzM2ZmYzNhMGU1MmQzZGFiOWY3NjNhYWIwMDYyYWI2MDlkNzY1NjE2NTA4In1dfV0= FVPROV1-END
+# FVPROV1 41268 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJiMzFjNTcwZGEzM2MwMWRhODQ0YmIzMDAzZTVkNjE5OGJjOWY2YzNkOWRhNjdiNDQ2NDNhMjRiN2Q1ZTVlMGRmIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjIiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMiIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLy5naXRodWIvd29ya2Zsb3dzL2NpLnltbCJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6Ijg1NzA1MmI0ZTNiYjA2NTM3MzAwODk5ZWVjYjUxNTI5ZGU5YzIwOTFlZjY4MTNkN2MxZGQ5NTUyNGI1NzJhYjE4OTdlNDk3ZmM3ZDY0Y2RhMDM5YmI4NDMzMzUxMWFlZDgwZDE2YWFmNzQyYTgyOWQ4OTAwYzczYmI4N2M1NjA3In1dfV0= FVPROV1-END

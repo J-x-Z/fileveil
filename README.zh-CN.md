@@ -44,12 +44,14 @@ FileVeil 是一个使用 Rust 编写的**离线优先、跨平台文件隐私与
 
 ## 下载与运行
 
-从 [v0.7.0-beta.1 Beta 发布页](https://github.com/J-x-Z/fileveil/releases/tag/v0.7.0-beta.1)下载 Windows、macOS、Linux 和 Android 软件包。
+从 [v0.7.0-beta.2 Beta 发布页](https://github.com/J-x-Z/fileveil/releases/tag/v0.7.0-beta.2)下载 Windows、macOS、Linux 和 Android 软件包。
 
 - **macOS Apple Silicon** — `.dmg` 支持将应用拖入 Applications 安装，也提供 `.zip`。
 - **Windows x64** — `.exe` 安装程序或便携 `.zip`。
 - **Linux x64** — `.deb` 软件包或 `.tar.gz`；当前预编译程序需要 **glibc 2.43+**，较旧系统可从源码构建。
 - **Android ARM64** — `.apk`，需要 Android 8.0/API 26 或更高版本，详见 [Android 指南](android/README.md)。
+
+桌面安装包内置实验性的 [AetherLang 资源工具](docs/PROJECT_SOFTWARE_WATERMARK.md#aetherlang)，可封装签名资源、生成公开凭据和识别 QISA 发行副本。编译自己的 AetherLang 程序时需要另装 SDK。
 
 macOS 构建使用临时签名（ad-hoc），Gatekeeper 会拒绝该构建。Windows 软件包未签名，可能显示未知发行者提示。目前缺少面向公开分发的正式签名证书。也可以从源码构建。
 

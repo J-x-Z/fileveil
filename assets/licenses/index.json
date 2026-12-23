@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-23",
-  "cargo_lock_sha256": "17993b4a37790dd6bdac652397a8757bb49b2fd72db5a62e0de3afb4ddf81693",
+  "cargo_lock_sha256": "5a965e45e925cb6c50be0c939d381d03e96c7e93b07c6e4fa120790f4abec52d",
   "registry_packages": [
     {
       "name": "abnf",
