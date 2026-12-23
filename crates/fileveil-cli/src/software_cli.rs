@@ -15,6 +15,8 @@ pub enum SoftwareCommand {
     Extract(SoftwareArguments),
     /// Sign a public .fvap receipt for the issued bytes without sharing the original
     Proof(SoftwareArguments),
+    /// Generate an AetherLang resource check from a trusted receipt and matching file
+    Pin(SoftwareArguments),
     /// Compile or transform an explicitly selected source or IR into a marked copy
     Mark(SoftwareArguments),
     /// Remove a known structural carrier or rebuild from an unmarked reference
@@ -159,6 +161,7 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
         SoftwareCommand::Detect(args) => (SoftwareAction::Detect, args),
         SoftwareCommand::Extract(args) => (SoftwareAction::Extract, args),
         SoftwareCommand::Proof(args) => (SoftwareAction::Proof, args),
+        SoftwareCommand::Pin(args) => (SoftwareAction::Pin, args),
         SoftwareCommand::Mark(args) => (SoftwareAction::Mark, args),
         SoftwareCommand::Clean(args) => (SoftwareAction::Clean, args),
         SoftwareCommand::Verify(args) => (SoftwareAction::Verify, args),
@@ -177,8 +180,10 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
                 .and_then(|s| s.to_str())
                 .unwrap_or("")
                 .to_ascii_lowercase();
-            if matches!(action, SoftwareAction::Extract | SoftwareAction::Proof)
-                || arguments.encrypt
+            if matches!(
+                action,
+                SoftwareAction::Extract | SoftwareAction::Proof | SoftwareAction::Pin
+            ) || arguments.encrypt
                 || matches!(ext.as_str(), "fva" | "fvap" | "aqi" | "adk")
             {
                 SoftwareMode::Aether

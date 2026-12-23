@@ -1150,5 +1150,41 @@
     "AetherLang-Compiler (optional)",
     "Compilador AetherLang (opcional)",
     "Компилятор AetherLang (необязательно)"
+  ],
+  "Choose a .fvap receipt and the issued file. Supply independently trusted public keys. The module checks asset bytes in memory without a private key.": [
+    ".fvap 証明書と配布ファイルを選び、別途確認した公開鍵を指定してください。モジュールは秘密鍵なしでメモリ上のデータを確認します。",
+    ".fvap 증명서와 배포 파일을 선택하고 별도로 신뢰를 확인한 공개 키를 제공하세요. 이 모듈은 개인 키 없이 메모리의 데이터를 검사합니다.",
+    "Selecciona el comprobante .fvap y el archivo distribuido. Aporta claves públicas verificadas por otro medio. El módulo comprueba los datos en memoria sin clave privada.",
+    "Sélectionnez le justificatif .fvap et le fichier distribué. Ajoutez les clés publiques vérifiées séparément. Le module vérifie les données en mémoire sans clé privée.",
+    "Wähle den .fvap-Nachweis und die ausgelieferte Datei. Gib unabhängig geprüfte öffentliche Schlüssel an. Das Modul prüft die Daten im Speicher ohne privaten Schlüssel.",
+    "Selecione o comprovante .fvap e o arquivo distribuído. Informe chaves públicas verificadas de forma independente. O módulo verifica os dados em memória sem chave privada.",
+    "Выберите подтверждение .fvap и файл поставки. Укажите открытые ключи, проверенные независимо. Модуль сверяет данные в памяти без закрытого ключа."
+  ],
+  "Choose issued file": [
+    "配布ファイルを選択",
+    "배포 파일 선택",
+    "Elegir archivo distribuido",
+    "Choisir le fichier distribué",
+    "Ausgelieferte Datei auswählen",
+    "Escolher arquivo distribuído",
+    "Выбрать файл поставки"
+  ],
+  "Generate asset check module": [
+    "リソース検証モジュールを生成",
+    "리소스 검사 모듈 생성",
+    "Generar módulo de verificación de recursos",
+    "Générer le module de contrôle des ressources",
+    "Modul zur Ressourcenprüfung erzeugen",
+    "Gerar módulo de verificação de recursos",
+    "Создать модуль проверки ресурсов"
+  ],
+  "Module saved. Pass the same bytes to fileveil_asset_matches and use them only when it succeeds.": [
+    "モジュールを保存しました。同じデータを fileveil_asset_matches に渡し、検証成功後にのみ使用してください。",
+    "모듈을 저장했습니다. 같은 바이트를 fileveil_asset_matches에 전달하고 검사를 통과한 경우에만 사용하세요.",
+    "Módulo guardado. Pasa los mismos bytes a fileveil_asset_matches y úsalos solo si la comprobación es correcta.",
+    "Module enregistré. Passez les mêmes octets à fileveil_asset_matches et utilisez-les uniquement si la vérification réussit.",
+    "Modul gespeichert. Übergib dieselben Bytes an fileveil_asset_matches und verwende sie nur bei erfolgreicher Prüfung.",
+    "Módulo salvo. Passe os mesmos bytes para fileveil_asset_matches e use-os apenas se a verificação for bem-sucedida.",
+    "Модуль сохранён. Передайте те же байты в fileveil_asset_matches и используйте их только после успешной проверки."
   ]
 }

@@ -347,6 +347,7 @@ impl AccessPolicy {
                             | SoftwareAction::Lab
                             | SoftwareAction::Extract
                             | SoftwareAction::Proof
+                            | SoftwareAction::Pin
                     )
                     || (request.action == SoftwareAction::Clean
                         && request.mode != SoftwareMode::Structure)

@@ -224,6 +224,25 @@ fileveil software proof build.json --key /private/owner.key -o example.fvap
 fileveil software verify example.fvap --trusted-keys keys.json --reference example
 ```
 
+**在 AetherLang 程序中校验资源**
+
+桌面使用「Lab 差异 → 软件水印 → 生成资源校验模块」。也可在可信构建环境运行下面的命令。它拒绝私钥，要求独立取得的受信任公钥、公开凭证以及与其匹配的发行文件。生成器只写入确定的校验代码、长度和 SHA-256 常量，不会把资源、签署者声明或文件路径插入源码。
+
+```sh
+fileveil software pin issued.fvap --reference issued.aqi --trusted-keys keys.json -o asset_pin.aeth
+```
+
+将生成的 `asset_pin.aeth` 放在调用模块旁。示例中的 `data` 必须是可读、已完整加载的缓冲区，`size` 为整个文件的实际长度。
+
+```text
+use asset_pin::fileveil_asset_matches;
+fn accept_asset(data:*u8,size:u64)->bool {
+    return fileveil_asset_matches(data,size);
+}
+```
+
+加载器应在校验失败时停止使用该资源，成功后直接使用同一块只读数据，避免再次按路径打开。更新资源后重新签发凭证、生成模块并构建应用。运行时只进行长度和摘要比较，无需 FileVeil 进程、私钥或量子模拟器。此方式依赖可信应用与构建环境，无法防止应用本身被改写，也不代替对输入格式的安全解析。MCP 无权生成模块。
+
 **本机实测与限制**（macOS ARM64，LLVM 21.1.8）
 
 每 16 对门承载 4 位，上限 64 位。FileVeil 用固定的四量子位模拟读取顺序信号，Rust 整数算法核对全部 16 个分量。只读取推导出的符号，绝不模拟外部提供的电路。SDK 的 9 个短电路容量都不足，实际走签名路径。8 量子位自建对照电路生成 16 个不同的发行副本，独立检测均能读出。对每块改动两对门序后仍可读出候选编号，16 份变更文件全部未通过整文件验签。这组结果仅覆盖该电路。即使数学上等价，浮点结果仍可能有微小差异。可在安装 `cryptography` 和 `PyNaCl` 的测试环境复验，按设备选择后端。

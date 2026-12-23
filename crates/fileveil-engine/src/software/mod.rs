@@ -35,7 +35,7 @@ pub fn capabilities() -> serde_json::Value {
             "scope": "named CMake or Cargo executable targets; independent extraction and optional behavior comparison; final artifact binding requires project manifest"
         },
         "aether_package":{"status":"experimental","schema":"fileveil.aether.asset.v1",
-            "public_receipt":"fileveil.aether.issued.v1","signing":"Ed25519","encryption":"XChaCha20Poly1305","owner_only_decryption":true,
+            "public_receipt":"fileveil.aether.issued.v1","signing":"Ed25519","encryption":"XChaCha20Poly1305","owner_only_decryption":true,"runtime_pin":"pinned_fvap_and_reference_to_aeth",
             "byte_binding":["aeth","ath","wasm"],"native_qisa_adk":cfg!(feature="aether"),
             "qisa_order_signal":"capacity_dependent","anti_decompilation":"not_assessed"},
         "aetherlang_llvm": {"status":"experimental","compiler":"aethc 0.3.2",
@@ -56,6 +56,7 @@ pub enum SoftwareAction {
     Detect,
     Extract,
     Proof,
+    Pin,
     Mark,
     Clean,
     Verify,

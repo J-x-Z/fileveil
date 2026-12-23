@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import sys
 import subprocess
 import tempfile
 
@@ -110,6 +111,49 @@ def swap(data, indexes):
     return bytes(result)
 
 
+def runtime_pin(operation, command, directory, sdk, receipt, issued, original, changed):
+    # This probe accepts only the generated fixture in this temporary directory.
+    # It reads a byte beyond the expected length and checks the actual buffer.
+    out = directory / "asset_pin.aeth"
+    args = ("software", "pin", receipt, "--trusted-keys", "anchors.json", "-o", out)
+    operation(*args, "--reference", changed, status="failed")
+    assert not out.exists()
+    info = operation(*args, "--reference", issued)["software"]["aether"]
+    assert info["trust"] == "trusted" and info["published"] == "aether_asset_pin"
+    data = issued.read_bytes()
+    assert len(data) < 32768 and info["runtime"]["size_bytes"] == len(data)
+    assert "aether-test-private" not in out.read_text(encoding="utf-8")
+    program = """use asset_pin::fileveil_asset_matches;
+use fs::{File,file_open_read,file_close,file_read_all,file_error,file_eof};
+fn main(argc:i32,argv:**u8)->i32 {
+    if argc!=2 {return 10;}
+    let mut file:File=file_open_read(argv[1]);
+    if !file.is_open {return 11;}
+    let mut bytes:[u8;32768]=[0;32768];
+    let data:*u8=&mut bytes[0] as *u8;
+    let n:u64=file_read_all(&mut file as *File,data,32768);
+    let ok:bool=!file_error(&mut file as *File) && file_eof(&mut file as *File);
+    if !file_close(&mut file as *File) || !ok {return 12;}
+    if fileveil_asset_matches(0 as *u8,n) {return 13;}
+    if !fileveil_asset_matches(data,n) {return 5;}
+    data[n-1]=data[n-1]^1;
+    if fileveil_asset_matches(data,n) {return 14;}
+    return 0;
+}
+"""
+    (directory / "check.aeth").write_text(program, encoding="utf-8")
+    app = directory / ("pin_check.exe" if sys.platform == "win32" else "pin_check")
+    command(sdk / "aethc", "build", "check.aeth", "--backend", "llvm", "-O2", "-o", app)
+    short, extra = directory / "short.aqi", directory / "extra.aqi"
+    short.write_bytes(data[:-1])
+    extra.write_bytes(data + b"x")
+    for path, expected in [(issued, 0), (original, 5), (changed, 5), (short, 5), (extra, 5)]:
+        result = subprocess.run([app, path], cwd=directory, capture_output=True, timeout=20)
+        assert result.returncode == expected, (path.name, result.returncode)
+    return {"accepted_issued": True, "rejected": ["null", "original", "other_order", "shorter", "longer", "buffer_changed"],
+            "native_binary_bytes": app.stat().st_size, "module_bytes": out.stat().st_size}
+
+
 def run(fv, sdk, directory, copies, backends):
     def command(*args):
         result = subprocess.run(args, cwd=directory, capture_output=True, timeout=120)
@@ -197,6 +241,7 @@ def run(fv, sdk, directory, copies, backends):
         assert negative["software"]["aether"]["reference"]["fingerprint"]["state"] == "mismatch"
         negatives += 1
         if not i:
+            runtime = runtime_pin(operation, command, directory, sdk, proof, issued, original, test)
             restored = directory / "restored.aqi"
             operation("software", "clean", mark, *private, "-o", restored)
             assert restored.read_bytes() == raw
@@ -211,6 +256,7 @@ def run(fv, sdk, directory, copies, backends):
             "recovered_labels_with_two_order_errors_per_block_but_failed_integrity": damaged,
             "max_abs_delta": {b: max(values) for b, values in deltas.items()},
             "measurement_count": {b: len(values) for b, values in deltas.items()},
+            "aether_runtime_pin": runtime,
             "scope": "one generated circuit, not a population false positive estimate"}
 
 

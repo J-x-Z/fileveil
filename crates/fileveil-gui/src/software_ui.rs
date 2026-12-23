@@ -103,7 +103,9 @@ impl SoftwarePanel {
                 .to_ascii_lowercase();
             if matches!(ext.as_str(), "fva" | "fvap" | "aqi" | "adk") {
                 self.request.mode = SoftwareMode::Aether;
-                if ext == "fvap" || (ext == "fva" && self.request.action == SoftwareAction::Mark) {
+                if (ext == "fvap" && self.request.action != SoftwareAction::Pin)
+                    || (ext == "fva" && self.request.action == SoftwareAction::Mark)
+                {
                     self.request.action = SoftwareAction::Verify;
                 }
             }
@@ -145,6 +147,7 @@ impl SoftwarePanel {
                     SoftwareAction::Mark => format!("{file}.fva"),
                     SoftwareAction::Extract => format!("issued-{original}"),
                     SoftwareAction::Proof => format!("issued-{original}.fvap"),
+                    SoftwareAction::Pin => "asset_pin.aeth".into(),
                     _ => format!("original-{original}"),
                 }
             }
@@ -207,13 +210,13 @@ impl SoftwarePanel {
                 egui::ComboBox::from_id_salt(if forensics {"forensic_action"} else {"software_action"})
                     .selected_text(action_label(language,self.request.action)).show_ui(ui,|ui| {
                         let actions:&[SoftwareAction]=if forensics {&[SoftwareAction::Inspect,SoftwareAction::Verify,SoftwareAction::Compare,SoftwareAction::Clean]}
-                            else {&[SoftwareAction::Mark,SoftwareAction::Verify,SoftwareAction::Extract,SoftwareAction::Proof,SoftwareAction::Clean,SoftwareAction::Lab,SoftwareAction::BuildPlugin]};
+                            else {&[SoftwareAction::Mark,SoftwareAction::Verify,SoftwareAction::Extract,SoftwareAction::Proof,SoftwareAction::Pin,SoftwareAction::Clean,SoftwareAction::Lab,SoftwareAction::BuildPlugin]};
                         if !actions.contains(&self.request.action) { self.request.action=actions[0]; }
                         for &action in actions {ui.selectable_value(&mut self.request.action,action,action_label(language,action));}
                     });
             });
             if forensics {self.request.mode=SoftwareMode::Structure;}
-            else if matches!(self.request.action,SoftwareAction::Extract|SoftwareAction::Proof){self.request.mode=SoftwareMode::Aether;}
+            else if matches!(self.request.action,SoftwareAction::Extract|SoftwareAction::Proof|SoftwareAction::Pin){self.request.mode=SoftwareMode::Aether;}
             else if matches!(self.request.action,SoftwareAction::BuildPlugin|SoftwareAction::Lab){self.request.mode=SoftwareMode::Compiler;}
             else {
                 ui.horizontal_wrapped(|ui| {
@@ -244,7 +247,9 @@ impl SoftwarePanel {
             if package {
                 ui.small(t(language,"实验功能 · .fva 签名包不会运行输入文件。仅有足够空间的 .aqi 电路会嵌入副本指纹。","Experimental · .fva packages never run input files. Only .aqi circuits with enough capacity get an embedded fingerprint."));
                 if !cfg!(feature="aether"){ui.small(t(language,"此版本仅支持 .aeth、.ath 和 .wasm，.aqi 和 .adk 需原生 Aether 组件。","This build supports .aeth, .ath and .wasm. QISA and ADK require the native Aether feature."));}
-                if self.request.action==SoftwareAction::Proof{
+                if self.request.action==SoftwareAction::Pin{
+                    ui.small(t(language,"请选择 .fvap 凭据和发行文件，填入独立获取的受信任公钥。生成的模块只校验内存中的资源，不需要私钥。","Choose a .fvap receipt and the issued file. Supply independently trusted public keys. The module checks asset bytes in memory without a private key."));
+                }else if self.request.action==SoftwareAction::Proof{
                     ui.small(t(language,"选择 .fva 或构建报告 JSON 和原签名密钥。将 .fvap 凭据与发行文件一起分享，不必公开原件。","Select a .fva or build report JSON and the original key. Share the .fvap receipt and issued file without the source."));
                 }else if self.request.action==SoftwareAction::Mark{
                     ui.checkbox(&mut self.request.encrypt,t(language,"同时加密整个文件","Encrypt the entire asset"));
@@ -257,7 +262,7 @@ impl SoftwarePanel {
                     ui.small(t(language,"验证可对照发行文件。导出保留副本指纹，清理恢复原件。加密包需要原签名密钥才能导出。","Verify can compare an issued file. Extract keeps its fingerprint. Clean restores the original. Encrypted exports need the signing key."));
                 }
             }
-            if matches!(self.request.action,SoftwareAction::Extract|SoftwareAction::Proof|SoftwareAction::Mark|SoftwareAction::Clean|SoftwareAction::BuildPlugin|SoftwareAction::Lab) {
+            if matches!(self.request.action,SoftwareAction::Extract|SoftwareAction::Proof|SoftwareAction::Pin|SoftwareAction::Mark|SoftwareAction::Clean|SoftwareAction::BuildPlugin|SoftwareAction::Lab) {
                 ui.horizontal_wrapped(|ui| {
                     if ui.button(t(language,"选择输出位置","Choose output location")).clicked() {
                         self.request.output_path=if self.request.action==SoftwareAction::BuildPlugin {rfd::FileDialog::new().pick_folder()}
@@ -266,14 +271,14 @@ impl SoftwarePanel {
                     if let Some(path)=&self.request.output_path {ui.small(path.display().to_string());}
                 });
             }
-            if (package && self.request.action==SoftwareAction::Verify) || self.request.action==SoftwareAction::Compare || (self.request.action==SoftwareAction::Clean && self.request.mode==SoftwareMode::Compiler) {
+            if (package && matches!(self.request.action,SoftwareAction::Verify|SoftwareAction::Pin)) || self.request.action==SoftwareAction::Compare || (self.request.action==SoftwareAction::Clean && self.request.mode==SoftwareMode::Compiler) {
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button(if package{t(language,"对照发行文件（可选）","Compare issued file (optional)")}else{t(language,"选择对照原件","Choose reference original")}).clicked() {self.request.reference_path=rfd::FileDialog::new().pick_file();}
+                    if ui.button(if self.request.action==SoftwareAction::Pin{t(language,"选择发行文件","Choose issued file")}else if package{t(language,"对照发行文件（可选）","Compare issued file (optional)")}else{t(language,"选择对照原件","Choose reference original")}).clicked() {self.request.reference_path=rfd::FileDialog::new().pick_file();}
                     if let Some(path)=&self.request.reference_path {ui.small(path.display().to_string());}
                     if self.request.reference_path.is_some() && ui.small_button(t(language,"移除","Remove")).clicked(){self.request.reference_path=None;}
                 });
             }
-            if self.request.action!=SoftwareAction::BuildPlugin {
+            if !matches!(self.request.action,SoftwareAction::BuildPlugin|SoftwareAction::Pin) {
                 let optional=!matches!(self.request.action,SoftwareAction::Mark|SoftwareAction::Lab|SoftwareAction::Proof)
                     && !(self.request.action==SoftwareAction::Clean&&self.request.mode==SoftwareMode::Source);
                 self.identity.ui(ui,language,optional);
@@ -286,6 +291,10 @@ impl SoftwarePanel {
                     });
                 }
             }
+            if self.request.action==SoftwareAction::Pin{
+                ui.label(t(language,"受信任公钥（JSON 数组）","Trusted public keys (JSON array)"));
+                ui.text_edit_multiline(&mut self.trusted_keys);
+            }else{
             egui::CollapsingHeader::new(if package {t(language,"信任与隐私","Trust and privacy")}else if forensics {t(language,"分析工具与验证参数","Analysis tools and verification")}else{t(language,"编译工具与验证参数","Compiler tools and verification")}).show(ui,|ui| {
                 if !package {
                 optional_path(ui,language,"LLVM 工具目录","LLVM tool directory",&mut self.request.llvm_directory,true);
@@ -315,6 +324,7 @@ impl SoftwarePanel {
                 ui.text_edit_multiline(&mut self.trusted_keys);
                 ui.checkbox(&mut self.request.disclose_private,t(language,"在报告中显示已解密声明","Show decrypted declarations in report"));
             });
+            }
             start=ui.add_enabled(self.can_submit(),
                 egui::Button::new(action_label(language,self.request.action))).clicked();
         });
@@ -345,6 +355,13 @@ impl SoftwarePanel {
         let reference = self.request.reference_path.is_some();
         match self.request.action {
             SoftwareAction::BuildPlugin => output,
+            SoftwareAction::Pin => {
+                input
+                    && output
+                    && reference
+                    && self.request.mode == SoftwareMode::Aether
+                    && !matches!(self.trusted_keys.trim(), "" | "[]")
+            }
             SoftwareAction::Extract => input && output && self.request.mode == SoftwareMode::Aether,
             SoftwareAction::Proof => {
                 input && output && identity && self.request.mode == SoftwareMode::Aether
@@ -388,7 +405,10 @@ impl SoftwarePanel {
             request.aethc = None;
             request.target_triple = None;
             request.compiler_arguments.clear();
-            if request.action != SoftwareAction::Verify {
+            if request.action == SoftwareAction::Pin {
+                request.key = None;
+                request.disclose_private = false;
+            } else if request.action != SoftwareAction::Verify {
                 request.reference_path = None;
             }
         } else if forensics {
@@ -433,6 +453,7 @@ fn action_label(language: Language, action: SoftwareAction) -> &'static str {
         SoftwareAction::Mark => t(language, "Mark 植入并验证", "Mark and verify"),
         SoftwareAction::Extract => t(language, "导出发行副本", "Extract issued copy"),
         SoftwareAction::Proof => t(language, "签发公开凭据", "Sign public receipt"),
+        SoftwareAction::Pin => t(language, "生成资源校验模块", "Generate asset check module"),
         SoftwareAction::Clean => t(language, "Clean 创建净化副本", "Clean into a new copy"),
         SoftwareAction::Verify => t(language, "Verify 验证来源", "Verify provenance"),
         SoftwareAction::Compare => t(language, "比较两个版本", "Compare two versions"),
@@ -505,6 +526,9 @@ pub fn report_ui(ui: &mut egui::Ui, language: Language, value: &serde_json::Valu
                     "Signature valid, publisher trust unconfirmed",
                 )
             });
+        }
+        if artifact["published"] == "aether_asset_pin" {
+            ui.label(t(language,"校验模块已保存。请将同一份资源数据传给 fileveil_asset_matches，检查通过后再使用。","Module saved. Pass the same bytes to fileveil_asset_matches and use them only when it succeeds."));
         }
         if artifact["decryption"] == "key_required" {
             ui.label(t(language,"仅验证了密文和外层签名。使用对应密钥可验证文件内容。","Only the ciphertext and outer signature were verified. Select the matching key to verify contents."));
@@ -792,6 +816,31 @@ mod tests {
                 .reference_path
                 .is_none()
         );
+    }
+    #[test]
+    fn aether_pin_requires_anchors_and_strips_stale_identity_and_execution() {
+        let mut panel = SoftwarePanel::default();
+        panel.request.action = SoftwareAction::Pin;
+        panel.select_input("release.fvap".into(), false);
+        panel.identity.file = Some("private.key".into());
+        panel.request.disclose_private = true;
+        panel.request.allow_execution = true;
+        panel.request.encrypt = true;
+        panel.request.output_path = Some(panel.output_filename().into());
+        panel.request.reference_path = Some("release.aqi".into());
+        assert!(!panel.can_submit());
+        panel.trusted_keys = r#"[{"key_id":"example","ed25519_hex":"public"}]"#.into();
+        assert!(panel.can_submit());
+        let request = panel.prepared_request(false).unwrap();
+        assert_eq!(request.action, SoftwareAction::Pin);
+        assert!(
+            request.key.is_none()
+                && !request.disclose_private
+                && !request.allow_execution
+                && !request.encrypt
+        );
+        assert_eq!(request.output_path, Some("asset_pin.aeth".into()));
+        assert_eq!(request.reference_path, Some("release.aqi".into()));
     }
     #[test]
     fn binary_inspection_needs_no_key_and_discards_execution_parameters() {

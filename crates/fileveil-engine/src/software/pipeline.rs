@@ -239,11 +239,11 @@ pub(super) fn run(
     if request.encrypt
         || matches!(
             request.action,
-            SoftwareAction::Extract | SoftwareAction::Proof
+            SoftwareAction::Extract | SoftwareAction::Proof | SoftwareAction::Pin
         )
     {
         return Err(Error::Input(
-            "Encryption, Proof and Extract require Aether package mode".into(),
+            "Encryption, Proof, Pin and Extract require Aether package mode".into(),
         ));
     }
     if request.action == SoftwareAction::BuildPlugin {
@@ -345,7 +345,10 @@ pub(super) fn run(
             work.path(),
             &mut report,
         )?,
-        SoftwareAction::BuildPlugin | SoftwareAction::Extract | SoftwareAction::Proof => {
+        SoftwareAction::BuildPlugin
+        | SoftwareAction::Extract
+        | SoftwareAction::Proof
+        | SoftwareAction::Pin => {
             unreachable!()
         }
     }
