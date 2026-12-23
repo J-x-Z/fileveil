@@ -8,6 +8,7 @@ files are temporary. The only circuits run here are generated below.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -111,17 +112,32 @@ def swap(data, indexes):
     return bytes(result)
 
 
-def runtime_pin(operation, command, directory, sdk, receipt, issued, original, changed):
+def runtime_pin(operation, command, directory, sdk, receipt, issued, original, changed, *,
+                libcrypto=None, jxz_fileveil=None):
     # This probe accepts only the generated fixture in this temporary directory.
     # It reads a byte beyond the expected length and checks the actual buffer.
-    out = directory / "asset_pin.aeth"
-    args = ("software", "pin", receipt, "--trusted-keys", "anchors.json", "-o", out)
-    operation(*args, "--reference", changed, status="failed")
-    assert not out.exists()
-    info = operation(*args, "--reference", issued)["software"]["aether"]
-    assert info["trust"] == "trusted" and info["published"] == "aether_asset_pin"
+    name = "fast_pin" if libcrypto else "jxz_pin" if jxz_fileveil else "asset_pin"
+    out = directory / f"{name}.aeth"
     data = issued.read_bytes()
-    assert len(data) < 32768 and info["runtime"]["size_bytes"] == len(data)
+    assert 0 < len(data) < 32768
+    if jxz_fileveil:
+        for asset, expect in ((changed, 1), (issued, 0)):
+            result = subprocess.run(
+                [sdk / "jxz", "asset", "pin", asset, "--proof", receipt,
+                 "--trusted-keys", "anchors.json", "-o", out],
+                cwd=directory, env={**os.environ, "JXZ_FILEVEIL": str(jxz_fileveil)},
+                capture_output=True, timeout=60)
+            assert result.returncode == expect and out.exists() == (expect == 0)
+    else:
+        args = ["software", "pin", receipt, "--trusted-keys", "anchors.json", "-o", out]
+        if libcrypto:
+            args.append("--pin-openssl")
+        operation(*args, "--reference", changed, status="failed")
+        assert not out.exists()
+        info = operation(*args, "--reference", issued)["software"]["aether"]
+        assert info["trust"] == "trusted" and info["published"] == "aether_asset_pin"
+        assert info["runtime"]["size_bytes"] == len(data)
+        assert info["runtime"]["backend"] == ("openssl_3" if libcrypto else "aether_stdlib")
     assert "aether-test-private" not in out.read_text(encoding="utf-8")
     program = """use asset_pin::fileveil_asset_matches;
 use fs::{File,file_open_read,file_close,file_read_all,file_error,file_eof};
@@ -141,9 +157,13 @@ fn main(argc:i32,argv:**u8)->i32 {
     return 0;
 }
 """
-    (directory / "check.aeth").write_text(program, encoding="utf-8")
-    app = directory / ("pin_check.exe" if sys.platform == "win32" else "pin_check")
-    command(sdk / "aethc", "build", "check.aeth", "--backend", "llvm", "-O2", "-o", app)
+    if jxz_fileveil or libcrypto:
+        program = program.replace("fileveil_asset_matches", "asset_matches")
+    source = directory / f"check_{name}.aeth"
+    source.write_text(program.replace("asset_pin::", name + "::"), encoding="utf-8")
+    app = source.with_suffix(".exe" if sys.platform == "win32" else "")
+    link = ["--link-object", libcrypto] if libcrypto else []
+    command(sdk / "aethc", "build", source.name, "--backend", "llvm", "-O2", *link, "-o", app)
     short, extra = directory / "short.aqi", directory / "extra.aqi"
     short.write_bytes(data[:-1])
     extra.write_bytes(data + b"x")
@@ -154,7 +174,7 @@ fn main(argc:i32,argv:**u8)->i32 {
             "native_binary_bytes": app.stat().st_size, "module_bytes": out.stat().st_size}
 
 
-def run(fv, sdk, directory, copies, backends):
+def run(fv, sdk, directory, copies, backends, libcrypto=None):
     def command(*args):
         result = subprocess.run(args, cwd=directory, capture_output=True, timeout=120)
         if result.returncode:
@@ -169,7 +189,8 @@ def run(fv, sdk, directory, copies, backends):
         assert p.returncode == {"verified_within_scope": 0, "partially_verified": 4, "failed": 4}[status]
         return report["advanced"]
 
-    assert command(sdk / "aethc", "-V").strip() == b"aethc 0.3.2"
+    compiler = command(sdk / "aethc", "-V").decode("ascii").rstrip("\r\n")
+    assert compiler in ("aethc 0.3.3", "aethc 0.3.2"), compiler
     owner = directory / "owner.key"
     trust = operation("heritage-keygen", "-o", owner)["heritage"]["public_key"]
     (directory / "anchors.json").write_text(json.dumps([trust]), encoding="utf-8")
@@ -241,7 +262,12 @@ def run(fv, sdk, directory, copies, backends):
         assert negative["software"]["aether"]["reference"]["fingerprint"]["state"] == "mismatch"
         negatives += 1
         if not i:
-            runtime = runtime_pin(operation, command, directory, sdk, proof, issued, original, test)
+            probe = operation, command, directory, sdk, proof, issued, original, test
+            runtime = runtime_pin(*probe)
+            if compiler == "aethc 0.3.3":
+                runtime["jxz"] = runtime_pin(*probe, jxz_fileveil=fv)
+            if libcrypto:
+                runtime["openssl_3"] = runtime_pin(*probe, libcrypto=libcrypto)
             restored = directory / "restored.aqi"
             operation("software", "clean", mark, *private, "-o", restored)
             assert restored.read_bytes() == raw
@@ -250,7 +276,7 @@ def run(fv, sdk, directory, copies, backends):
             mapped = operation("software", "verify", mark, *private, "--reference", test, status="failed")
             assert mapped["software"]["aether"]["reference"]["fingerprint"]["source_map_changed"]
     assert original.read_bytes() == raw
-    return {"schema": "fileveil.aether.check.v1", "sdk": "0.3.2", "circuit_sha256": digest(raw),
+    return {"schema": "fileveil.aether.check.v1", "sdk": compiler.split()[1], "circuit_sha256": digest(raw),
             "bytes": len(raw), "capacity_bits": 64, "distinct_issued": len(observed),
             "independent_decryptions_and_signed_receipts": copies, "clean_and_other_copy_rejections": negatives,
             "recovered_labels_with_two_order_errors_per_block_but_failed_integrity": damaged,
@@ -265,17 +291,21 @@ def main():
         raise SystemExit("Assertions are required. Run Python without -O.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fileveil", type=Path, required=True)
-    parser.add_argument("--sdk", type=Path, required=True, help="Trusted AetherLang 0.3.2 bin directory")
+    parser.add_argument("--sdk", type=Path, required=True, help="Trusted AetherLang 0.3.3 or 0.3.2 bin directory")
     parser.add_argument("--copies", type=int, default=4)
+    parser.add_argument("--libcrypto", type=Path, help="Test the OpenSSL 3 pin with this trusted 64-bit link library")
     parser.add_argument("--backends", type=str, nargs="+", choices=["cpu", "metal", "vulkan"], default=["cpu"])
     args = parser.parse_args()
     if not 1 <= args.copies <= 64:
         parser.error("copies must be in 1..64")
     with tempfile.TemporaryDirectory(prefix="fileveil-aether-check-") as tmp:
         results = run(args.fileveil.resolve(strict=True), args.sdk.resolve(strict=True), Path(tmp),
-                      args.copies, list(dict.fromkeys(args.backends)))
+                      args.copies, list(dict.fromkeys(args.backends)),
+                      args.libcrypto.resolve(strict=True) if args.libcrypto else None)
     print(json.dumps(results, indent=2))
 
 
 if __name__ == "__main__":
     main()
+
+# FVPROV1 16298 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJiNzllNDQ2ZWM4NThmN2E4NzgxMjVkMTcwMjQyODRhYTgxOWQ1MjhlNzc5ODZkMTkxMjA4ZWNmYjJjZmIxNzljIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL3Rvb2xzL3NvZnR3YXJlLXdhdGVybWFyay9hZXRoZXItY2hlY2sucHkifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI5MTQ1Y2E4MjNiYzVhNTAzNjdmMGQwYWI2YTAyNThkODIzZWZjYTg4MWZhNDgwYTM1ZTExODJiZGFlY2NkMzczNmMwZjUxZDliOGZkMmZkNWQxMTAzZTZlMWMxNGMzZWFiOWI4ZWY4OTA0NTJhZGFkYmVmNzIxMDMxMzAzYTEwYiJ9XX1d FVPROV1-END

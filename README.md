@@ -71,6 +71,8 @@ cargo build --locked --release -p fileveil-gui -p fileveil-cli
 
 On Windows, launch the corresponding `.exe` files from `target\release\`. See the [GUI guide](docs/GUI.md) for packaging and desktop workflows.
 
+For an optional desktop source build with **AetherLang 0.3.3**, set `FILEVEIL_AETHC` to the absolute path of the trusted `aethc` or `aethc-native` executable and add `--features aether` to the Cargo command above. The standard 0.3.2 compiler also works. See the [AetherLang integration guide](docs/PROJECT_SOFTWARE_WATERMARK.md#aetherlang) for signed assets, runtime checks and JXZ recipient encryption.
+
 The **Projects** workspace includes a registry, incremental synchronization, continuous signing, and reusable CI workflows. Its default manifest-only policy preserves source and release bytes while binding them to Ed25519-signed version records. See the [project workflow guide](docs/PROJECT_SOFTWARE_WATERMARK.md).
 
 Software reports distinguish **Stable** verification of known Ed25519-signed packets and exact restoration of authenticated footers from **Experimental** source/IR transformations and compiler companion workflows. The CMake/Cargo companion workflow supports explicit toolchain profiles; it is not an in-process rustc pass or a guarantee against watermark removal.

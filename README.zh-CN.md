@@ -71,6 +71,8 @@ cargo build --locked --release -p fileveil-gui -p fileveil-cli
 
 在 Windows 上，请运行 `target\release\` 中对应的 `.exe` 文件。打包方式和桌面工作流详见 [GUI 指南](docs/GUI.md)。
 
+从源码构建桌面版时，可将 `FILEVEIL_AETHC` 设为受信任的 **AetherLang 0.3.3** 编译器 `aethc` 或 `aethc-native` 的绝对路径，在上面的 Cargo 命令后加 `--features aether`。也支持 0.3.2 标准编译器。资源签名、运行时校验和 JXZ 接收方加密见 [AetherLang 接入说明](docs/PROJECT_SOFTWARE_WATERMARK.md#aetherlang)。
+
 **Projects** 工作区提供项目注册表、增量同步、持续续签和可复用 CI 工作流。默认的 manifest-only 策略保留源码与发行文件的原始字节，通过 Ed25519 签名版本记录绑定这些文件。使用方式见[项目工作流指南](docs/PROJECT_SOFTWARE_WATERMARK.md)。
 
 软件报告区分不同支持等级：已知 Ed25519 签名 packet 的密码学验证及已认证 footer 的精确原字节恢复为 **Stable**；源码/IR 变换与编译器 companion 工作流为 **Experimental**。CMake/Cargo companion 工作流支持明确配置的工具链，不是进程内 rustc pass，也不保证水印无法被删除。

@@ -251,20 +251,6 @@ pub(super) fn run(
     }
     let original = Snapshot::open(&request.input_path, limits)?;
     let mut report = base_report(request, &original);
-    let entry = if request.action == SoftwareAction::Clean {
-        request.reference_path.as_deref()
-    } else {
-        Some(&*request.input_path)
-    };
-    if let Some(ext) = entry.and_then(aether_extension)
-        && matches!(
-            request.action,
-            SoftwareAction::Mark | SoftwareAction::Clean | SoftwareAction::Lab
-        )
-        && matches!(request.mode, SoftwareMode::Compiler | SoftwareMode::Ir)
-    {
-        details_mut(&mut report)["aether_frontend"] = json!({"compiler":"aethc 0.3.2","source_syntax":ext,"source_binding":"entry_sha256_and_canonical_llvm_ir","target":"native"});
-    }
     let work = scratch(&request.input_path, request.output_path.as_deref())?;
     match request.action {
         SoftwareAction::Inspect | SoftwareAction::Detect | SoftwareAction::Verify => {
@@ -363,6 +349,13 @@ pub(super) fn run(
 }
 
 fn validate_arguments(request: &SoftwareRequest) -> Result<()> {
+    if request.pin_openssl
+        && !(request.mode == SoftwareMode::Aether && request.action == SoftwareAction::Pin)
+    {
+        return Err(Error::Input(
+            "--pin-openssl requires software pin in Aether mode".into(),
+        ));
+    }
     if request.compiler_arguments.len() > 128
         || request.test_arguments.len() > 32
         || request
@@ -541,6 +534,9 @@ fn ir_operation(
     request: &SoftwareRequest,
     cancelled: &AtomicBool,
 ) -> Result<Value> {
+    // LLVM prints the input name as ModuleID. Use the worker-local name so
+    // exported IR doesn't disclose the temporary directory or account name.
+    let input = input.strip_prefix(work).unwrap_or(input);
     let (program, arguments) = pass_command(chain, plugin, action, input, output)?;
     let environment = pass_packet
         .map(|path| vec![("FILEVEIL_SOFTWARE_PACKET", path.as_os_str())])
@@ -680,7 +676,7 @@ fn aether_compiler(request: &SoftwareRequest, root: &Path, work: &Path) -> Resul
         .find(|p| !p.starts_with(root) && !p.starts_with(work))
         .ok_or_else(|| {
             Error::Unsupported(
-                "Install AetherLang 0.3.2 or select its trusted aethc with --aethc".into(),
+                "Install AetherLang 0.3.3 or select its trusted aethc with --aethc".into(),
             )
         })
 }
@@ -692,7 +688,8 @@ fn aether_ir(
     source: &Snapshot,
     work: &Path,
     cancelled: &AtomicBool,
-) -> Result<PathBuf> {
+    chain: &tools::Toolchain,
+) -> Result<(PathBuf, Value)> {
     if request.target_triple.is_some() {
         return Err(Error::Unsupported(
             "AetherLang compilation currently requires a native target".into(),
@@ -715,14 +712,13 @@ fn aether_ir(
         timeout(request)?,
         cancelled,
     )?;
-    if version.stdout.trim_ascii() != b"aethc 0.3.2" {
-        return Err(Error::Unsupported(
-            "Use the validated aethc 0.3.2 LLVM frontend for AetherLang source".into(),
-        ));
-    }
+    let frontend = super::aether_sdk::validated(&version.stdout).ok_or_else(|| {
+        Error::Unsupported(
+            "Use aethc 0.3.3 (standard or self-hosted) or standard aethc 0.3.2".into(),
+        )
+    })?;
     let name = OsString::from(format!("entry.{ext}"));
     write_private(&work.join(&name), &source.bytes)?;
-    let output = work.join("base.ll");
     // Keep a stable module name for canonical-IR verification on clean
     // rebuilds. The emitted IR also binds changes to imported code.
     let opt = match request.optimization.as_str() {
@@ -731,6 +727,15 @@ fn aether_ir(
         "O3" | "LTO" => "-O3",
         _ => "-O2",
     };
+    // Self-hosted 0.3.3 omits the target at O0 and writes a temporary
+    // ModuleID at higher levels. Normalize via native Clang without further
+    // optimization before hashing or choosing object sections.
+    let native_layout = frontend == super::aether_sdk::SELF_HOSTED;
+    let mut output = work.join(if native_layout {
+        "frontend.ll"
+    } else {
+        "base.ll"
+    });
     let args = [
         OsString::from("build"),
         name,
@@ -753,9 +758,43 @@ fn aether_ir(
         &output,
         limits.max_file_bytes,
     )?;
-    Ok(output)
+    if native_layout {
+        let mut args = tools::native_flags(work, timeout(request)?, cancelled)?;
+        args.extend([
+            "-x".into(),
+            "ir".into(),
+            "-S".into(),
+            "-emit-llvm".into(),
+            "-O0".into(),
+            "-Xclang".into(),
+            "-disable-llvm-passes".into(),
+            "frontend.ll".into(),
+            "-o".into(),
+            "base.ll".into(),
+        ]);
+        output = work.join("base.ll");
+        tools::run_producing(
+            &chain.clang,
+            &args,
+            work,
+            &[],
+            timeout(request)?,
+            cancelled,
+            &output,
+            limits.max_file_bytes,
+        )?;
+    }
+    Ok((
+        output,
+        json!({
+            "compiler":frontend,"source_syntax":ext,
+            "source_binding":"entry_sha256_and_canonical_llvm_ir","target":"native",
+            "native_layout_supplied":native_layout
+        }),
+    ))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn base_ir(
     request: &SoftwareRequest,
     limits: &Limits,
@@ -764,9 +803,13 @@ fn base_ir(
     chain: &tools::Toolchain,
     work: &Path,
     cancelled: &AtomicBool,
+    report: &mut Report,
 ) -> Result<PathBuf> {
     if aether_extension(source_path).is_some() {
-        return aether_ir(request, limits, source_path, source, work, cancelled);
+        let (ir, frontend) =
+            aether_ir(request, limits, source_path, source, work, cancelled, chain)?;
+        details_mut(report)["aether_frontend"] = frontend;
+        return Ok(ir);
     }
     let output = work.join("base.ll");
     if is_ir(source_path) {
@@ -931,6 +974,7 @@ fn mark(
         &chain,
         work,
         cancelled,
+        report,
     )?;
     let inspection = ir_operation(
         &chain, &plugin, "inspect", &base, None, None, work, request, cancelled,
@@ -1126,6 +1170,7 @@ fn mark_source(
         &chain,
         work,
         cancelled,
+        report,
     )?;
     let inspection = ir_operation(
         &chain, &plugin, "inspect", &base, None, None, work, request, cancelled,
@@ -1179,6 +1224,7 @@ fn mark_source(
         &chain,
         &source_work,
         cancelled,
+        report,
     )?;
     let object = work.join("source-check.o");
     let mut arguments = flags(&compile_request, work, cancelled)?;
@@ -1530,6 +1576,7 @@ fn clean_compiler(
         &chain,
         work,
         cancelled,
+        report,
     )?;
     let inspection = ir_operation(
         &chain,
@@ -1899,6 +1946,12 @@ fn lab(
                 rows.push(json!({"optimization":optimization,"status":"failed","error":error.to_string()}));
             }
         }
+    }
+    if let Some(frontend) = rows
+        .iter()
+        .find_map(|row| row["mark"].get("aether_frontend"))
+    {
+        details_mut(report)["aether_frontend"] = frontend.clone();
     }
     let static_passes = rows
         .iter()
@@ -2498,6 +2551,46 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires FILEVEIL_AETHC pointing to aethc-native 0.3.3, matching LLVM and pass"]
+    fn native_aether_ir_has_a_layout_and_no_staging_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("main.aeth");
+        let key = dir.path().join("local.key");
+        SigningKey::generate().unwrap().save_new(&key).unwrap();
+        fs::write(
+            &source,
+            b"fn main(argc:i32,argv:**u8)->i32 {return argc-1;}\n",
+        )
+        .unwrap();
+        let tool = |var| Some(PathBuf::from(std::env::var_os(var).expect(var)));
+        for level in ["O0", "O2"] {
+            let output = dir.path().join(format!("{level}.ll"));
+            let req = SoftwareRequest {
+                action: SoftwareAction::Mark,
+                mode: SoftwareMode::Ir,
+                input_path: source.clone(),
+                output_path: Some(output.clone()),
+                aethc: tool("FILEVEIL_AETHC"),
+                llvm_directory: tool("FILEVEIL_LLVM_DIR"),
+                plugin_path: tool("FILEVEIL_SOFTWARE_PLUGIN"),
+                key: Some(ProjectKey::File { path: key.clone() }),
+                work_id: "aether-ir".into(),
+                copy_id: "test".into(),
+                optimization: level.into(),
+                ..Default::default()
+            };
+            let report = run(&req, &Limits::default(), &AtomicBool::new(false)).unwrap();
+            assert_eq!(report.result, Outcome::VerifiedWithinScope);
+            let frontend = &report.advanced.unwrap()["software"]["aether_frontend"];
+            assert_eq!(frontend["compiler"], "aethc 0.3.3 (self-hosted)");
+            let ir = fs::read_to_string(output).unwrap();
+            assert!(ir.contains("target triple =") && ir.contains("target datalayout ="));
+            assert!(!ir.contains(".fileveil-software-"));
+            assert!(!ir.contains(&*dir.path().to_string_lossy()));
+        }
+    }
+
+    #[test]
     #[ignore = "requires an explicitly built matching LLVM plugin and native compiler"]
     fn native_source_ir_compiler_and_lab_close_the_real_loop() {
         let directory = tempfile::tempdir().unwrap();
@@ -2582,3 +2675,5 @@ int main(int argc,char **argv) {
         assert_eq!(fs::read(&source).unwrap(), source_bytes);
     }
 }
+
+// FVPROV1 96749 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhODdhYzI5NGZiZDVmZmJiYzJiOWU5MjhkNWYyNTM5MGEwNTA3NjEyZGE1YjVjMTgxNjBkOTQyYjFjZTBkZmM0IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3NvZnR3YXJlL3BpcGVsaW5lLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiM2M0NjUxYzhkMDYyZTIwNjUzYjliZmY4NWE2NzQwNWQwMDRmMjNhMTM5MGZhYjI0N2E3OTIzNjUwNzg1ZTBhZjE5MDQ0NWI3ZTljOGFmMzU1YjIwNTliY2EwNTQyYWI4MzJjNzg2ODgwYWRjODFjNmZjYmRjNTMwMzA2MmQ5MDQifV19XQ== FVPROV1-END

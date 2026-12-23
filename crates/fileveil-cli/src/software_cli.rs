@@ -64,7 +64,7 @@ pub struct SoftwareArguments {
     llvm_directory: Option<PathBuf>,
     #[arg(
         long,
-        help = "Trusted AetherLang 0.3.2 compiler for .aeth and .ath inputs"
+        help = "Trusted aethc 0.3.3 (standard or self-hosted) or standard 0.3.2 for .aeth and .ath"
     )]
     aethc: Option<PathBuf>,
     #[arg(long)]
@@ -94,6 +94,11 @@ pub struct SoftwareArguments {
         help = "Encrypt an Aether package for the local signing identity during Mark"
     )]
     encrypt: bool,
+    #[arg(
+        long,
+        help = "Pin only: generate SHA-256 code for 64-bit apps linked to OpenSSL 3 libcrypto"
+    )]
+    pin_openssl: bool,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -173,6 +178,7 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
     let request = SoftwareRequest {
         action,
         encrypt: arguments.encrypt,
+        pin_openssl: arguments.pin_openssl,
         mode: arguments.mode.map(Into::into).unwrap_or_else(|| {
             let ext = arguments
                 .input
@@ -263,3 +269,5 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
         worker: false,
     })
 }
+
+// FVPROV1 10084 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI4ZDQxNGQ3MWExNGZmMGYwNjU3YmJiYThjNGQxM2JjODEyZTkxZDMzMTMxZDZiNTBhZWUxYjFkYjZjMTA1NjY5IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1jbGkvc3JjL3NvZnR3YXJlX2NsaS5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImYxMTU1YTA1NWJjYTM3Y2FjOWRlMDhlNDU5ZDk1NWRhOTk4ZmMzYTQ4ZGY0M2UzMjAxNmE4ODNhZGQxNmM5OGUxMjVhNjhkNGMwZmM0YTk4YTYzZjc4ZmU4ODQ0Y2M4ZGJhNzIzZGYyYTM4NGRiNzYxZDczYTZmNTVmNDVlNzBiIn1dfV0= FVPROV1-END

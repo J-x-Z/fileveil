@@ -2,12 +2,12 @@
 schema = "fileveil.source-catalog.v1"
 repository = "https://github.com/J-x-Z/fileveil"
 release = "v0.7.0-beta.1"
-created_at = "2026-11-15"
+created_at = "2026-12-23"
 
 [[files]]
 path = ".gitattributes"
-sha256 = "4585512497e450cc5733f4dc2d6644e50eae3109322b951de81818243823f49e"
-size_bytes = 656
+sha256 = "75981579d4f147634a27e9f0f07787f65d538be2750c3d48836bb92889be519e"
+size_bytes = 693
 marked = false
 
 [[files]]
@@ -48,8 +48,8 @@ marked = false
 
 [[files]]
 path = "Cargo.lock"
-sha256 = "25ac099c3d678fdd07a0277469c461e4063f25484c7cec13cba66be4699f3311"
-size_bytes = 167293
+sha256 = "86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80a40"
+size_bytes = 167300
 marked = false
 
 [[files]]
@@ -66,20 +66,20 @@ marked = false
 
 [[files]]
 path = "README.md"
-sha256 = "715a69202260f8b82aef66bf9bc05ccd658a00add28063105e73f9dcefa60760"
-size_bytes = 10039
+sha256 = "34c651dad749708747e3291b21f25157fbdf3a359cf3c1f82c674053e7a4ef05"
+size_bytes = 10444
 marked = false
 
 [[files]]
 path = "README.zh-CN.md"
-sha256 = "9f0d61c9929d2ed102765efc33048ec15cd772fc5005ddb8584226667af4b054"
-size_bytes = 9677
+sha256 = "27875889a0f12e3316ab77260d671ff0b7a68b70d0fcccb2f5d735636d4a0d5c"
+size_bytes = 10048
 marked = false
 
 [[files]]
 path = "THIRD_PARTY_NOTICES.txt"
-sha256 = "54b477501e62cfd71db9bb31b62e592606bcf416defd839304aac75261aa74dd"
-size_bytes = 211441
+sha256 = "123c2aa9f26e77d872dce78abb635e669820d8a8405b0586338b55935b1433ed"
+size_bytes = 212033
 marked = false
 
 [[files]]
@@ -2525,6 +2525,12 @@ size_bytes = 1023
 marked = false
 
 [[files]]
+path = "assets/licenses/external-aetherlang/LICENSE-APACHE"
+sha256 = "4eab088d98575e71127084136c52a398772c04adfaf33f833d45dc715333d542"
+size_bytes = 10754
+marked = false
+
+[[files]]
 path = "assets/licenses/external-checkpoint-forensics/LICENSE-MIT"
 sha256 = "40a2fbe6a5105a85ae141b43f92c8ffb0c24609f4373e2c25fcccf01641eb4bf"
 size_bytes = 1077
@@ -3336,7 +3342,7 @@ marked = false
 
 [[files]]
 path = "assets/licenses/index.json"
-sha256 = "b893cd12a8e7300767150c4b5e5e9db165107cb23e5bb4e6732834e1951d6eb6"
+sha256 = "e5aa57644e5c6e373bffbdf20038aa7c3f85b6bae5f09b3b0c58a48e22afe3d5"
 size_bytes = 501012
 marked = false
 
@@ -7794,8 +7800,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-cli/Cargo.toml"
-sha256 = "95dd09f17e9e5befd7779e9cd06578f760aba0e30b9a5e977d6f9e766576ce24"
-size_bytes = 1740
+sha256 = "de48336f7f8d38f48e171af6f3acb546a72cd8de47f34904c270ee9ff5d9a179"
+size_bytes = 1788
 marked = true
 
 [[files]]
@@ -7818,8 +7824,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-cli/src/software_cli.rs"
-sha256 = "e9eb567752e5db3f8bfd0f7ffc8db2ae68387a711d381af8a14728ad520e17dc"
-size_bytes = 9589
+sha256 = "f36051707234bc627bd446a13ae8dc8c6773288951b98933c4ae14b64aa528e2"
+size_bytes = 11355
 marked = true
 
 [[files]]
@@ -7878,8 +7884,20 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/Cargo.toml"
-sha256 = "f7ef34413c6a9598704dc94c92a9e5f1141aa60a6bd0d1883e47b530a4018326"
-size_bytes = 2604
+sha256 = "f8b78955f751a7d123bcf74e48cf5ff1c82f42a0628f7da62a07db2e1e8f6b24"
+size_bytes = 2704
+marked = true
+
+[[files]]
+path = "crates/fileveil-engine/aether/watermark.aeth"
+sha256 = "19cef4b441e1339526880613fe76209fc44a953c90052535e22d9b33b103e902"
+size_bytes = 5598
+marked = true
+
+[[files]]
+path = "crates/fileveil-engine/build.rs"
+sha256 = "ef9d5776e7238c5bf5ce0b85a90c5cc67e8eb80a78ae0e07193dbff069f7b728"
+size_bytes = 3644
 marked = true
 
 [[files]]
@@ -7898,6 +7916,12 @@ marked = true
 path = "crates/fileveil-engine/src/advanced.rs"
 sha256 = "7b47f1e3337200d5049f963a7524a08a9f9535bad8b052db6e78d530020864fb"
 size_bytes = 26139
+marked = true
+
+[[files]]
+path = "crates/fileveil-engine/src/aether.rs"
+sha256 = "bf7a3371eb943b8661f688896b0bf601ba860880598781755527f78475e203b3"
+size_bytes = 17022
 marked = true
 
 [[files]]
@@ -7992,8 +8016,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/heritage/source.rs"
-sha256 = "394ca59c067a86154bb39bcab762ec3865bb3e8585cc6cfd8dc1806b6a1bd94d"
-size_bytes = 9544
+sha256 = "5366101a6abb113c19964e95831eaa2905d49443d7b79e39a60fa5ad0f86ff18"
+size_bytes = 9718
 marked = true
 
 [[files]]
@@ -8016,14 +8040,14 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/lab/signals.rs"
-sha256 = "bcf5ac5f22b47634fde0bdbc26e168a5138cf8595310a37b80bcd60113260a85"
-size_bytes = 14600
+sha256 = "f942bd3bd28140b44c4c53da2cfd3bf51ff021a8df60e5f7335d0b4cf8f7dc04"
+size_bytes = 15646
 marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/lib.rs"
-sha256 = "e3fe15c019a26bc12a50eab1dc10580d1f666c0565c9348950f6a486a0572f6d"
-size_bytes = 41761
+sha256 = "3521b885ceedcfb5e0c41d5239e780c26c44b6e8171ece9f5dc6da7ec39092bd"
+size_bytes = 41800
 marked = true
 
 [[files]]
@@ -8046,14 +8070,14 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/project/ci.rs"
-sha256 = "ad2147805408bea452f4234c4bfd6a61dce7b3efb5c3641beaf660247f845f5c"
-size_bytes = 16983
+sha256 = "bb1a66e13bcb6929731a24f689d1160affefb0a3d0f5d465c4e18e76b793efd7"
+size_bytes = 18393
 marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/project/compiler.rs"
-sha256 = "c8eff33c474e7fb8e3c03f7a9ba9b29e177de568316a8bd589dbd50541885419"
-size_bytes = 9654
+sha256 = "4a549f5baf269feaec1bbc68595334b9d88f0492b00363edf1e4c15e388a5a25"
+size_bytes = 9831
 marked = true
 
 [[files]]
@@ -8076,14 +8100,26 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/project/registry.rs"
-sha256 = "ae03957202ec4416df945821f161a5ef0058178cdca15ad0ce3bc2445d2d9b22"
-size_bytes = 51692
+sha256 = "9214bc22e3cf7b68ad740e8ed3ac732a536aaa6fe7259275420e579eb3bbd2f5"
+size_bytes = 51710
 marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/provenance.rs"
 sha256 = "b2dbde72200919263f459635755893f8bccb830b5d95da184baeb790df98c09e"
 size_bytes = 43052
+marked = true
+
+[[files]]
+path = "crates/fileveil-engine/src/software/aether_package.rs"
+sha256 = "db579076f6412034d037ebebf5f8a72935a452b11745de05bc5ece6768208b79"
+size_bytes = 52980
+marked = true
+
+[[files]]
+path = "crates/fileveil-engine/src/software/aether_sdk.rs"
+sha256 = "8984ad060f46ddc635d5e402b3ce3cefed79781b718efabcc1d767473f273472"
+size_bytes = 2516
 marked = true
 
 [[files]]
@@ -8100,20 +8136,20 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/software/mod.rs"
-sha256 = "6635f5707f653247092f913565ddfad6693b2aa0eae8c13c063363cff978b47b"
-size_bytes = 6850
+sha256 = "62297f014d8e2183b75d5c673081f8e86c7aeeac18bd47246097fdadb42bcb7b"
+size_bytes = 8202
 marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/software/packet.rs"
-sha256 = "39ff33e2b2f3f9cb6221ac0bfbf42b121c77ad0f4e9205f063e94326f8e001e1"
-size_bytes = 14287
+sha256 = "335c13b4bd2e7498269e0463471ed991cdbd494e2edc692f56e593bc24d5df0d"
+size_bytes = 14298
 marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/software/pipeline.rs"
-sha256 = "578539943ea407d76b9893ce37f93fa6d9e286cbd4de4ce6c2ef68a336235ef7"
-size_bytes = 87577
+sha256 = "b96c82a3591ed2df3fac6dc58bbbc29d0a4e35da31fb04c665eaad4ddbde257b"
+size_bytes = 98032
 marked = true
 
 [[files]]
@@ -8124,8 +8160,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/software/tools.rs"
-sha256 = "8299e6dfd08984fc3ca846e8a450020a0bc60c7da382a0aa9d268c42a8cb5c6a"
-size_bytes = 25247
+sha256 = "6cff192071a93119481fefb624fbf7bceab38fb5c733dd84e543c537be9a84df"
+size_bytes = 25298
 marked = true
 
 [[files]]
@@ -8418,8 +8454,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/tests/project_registry.rs"
-sha256 = "dd3e5d4e8cc9997e77d4e0af5225b258682c990618c9002f6376759af8442068"
-size_bytes = 13059
+sha256 = "fe860311a423e01f8337c8b94793de819fe2702f1bd566d8db9c3886b911c571"
+size_bytes = 13505
 marked = true
 
 [[files]]
@@ -8580,8 +8616,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-gui/Cargo.toml"
-sha256 = "f1c16d1a5bbfe217055b17c6a17236863495085c277d2aa07c0b5a6a1adc85a4"
-size_bytes = 2055
+sha256 = "4843c7d97b2fd16d0fa0066695a5ffb2dcac070c14095440c2b6aaac0a881bd2"
+size_bytes = 2103
 marked = true
 
 [[files]]
@@ -8604,8 +8640,8 @@ marked = false
 
 [[files]]
 path = "crates/fileveil-gui/locales/project.json"
-sha256 = "1ac8374405e22cb5861537a948e0fd0f63f5214721faafb327972dd9698d1de0"
-size_bytes = 31930
+sha256 = "d891443bfbfbd9d6fc3e56bcd678d5f99ab7838abb39679fd3fc11bf0a54c468"
+size_bytes = 60303
 marked = false
 
 [[files]]
@@ -8664,14 +8700,14 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-gui/src/mcp.rs"
-sha256 = "8e9071bd47f463e17a5ed21129a369bc57e5b4960601c6e2fe090ac681ad4f66"
-size_bytes = 46936
+sha256 = "37471ac823603eb39e7c30ead075577e582911bcec4210466f9c3a78149fa0db"
+size_bytes = 47397
 marked = true
 
 [[files]]
 path = "crates/fileveil-gui/src/mcp_access.rs"
-sha256 = "6c1afc46c3c5be88ab97e0e52a22a28f6761a85d7031ed83bc3933131d7e93ec"
-size_bytes = 78471
+sha256 = "aef2e4c9b3a6b14d01e30ffaaf3d06a7a94be7fc9e53acaf6aa239d4fd5366bc"
+size_bytes = 79402
 marked = true
 
 [[files]]
@@ -8694,8 +8730,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-gui/src/registry_ui.rs"
-sha256 = "faf1e21e5b499f5567a9325d5369d7897a6e59fde07a408900d7935a4ff54c56"
-size_bytes = 35083
+sha256 = "5c7f38a8db3d8ca27031728ee2f1e9aaf13babc0d25a5c4546ea3b01785c4235"
+size_bytes = 35299
 marked = true
 
 [[files]]
@@ -8712,8 +8748,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-gui/src/software_ui.rs"
-sha256 = "898bb2eb1aae254a9f0b45565dd996ef78cbafb15b3130f5311dd9ba05fdaaf3"
-size_bytes = 28215
+sha256 = "d61410bfb8fb5f5bea926be81c6cf3e3eb95c625e7fb4427887ec4e94e5186be"
+size_bytes = 45099
 marked = true
 
 [[files]]
@@ -8748,8 +8784,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-gui/tests/project_mcp.rs"
-sha256 = "82936b4d8cfa727c11736d39deb0091be4e498d3e35249c1165b17b1ef857996"
-size_bytes = 23010
+sha256 = "17a97864e909a16f892982f3ee4343c096b5204fc3195874e465ddafeb10a9f7"
+size_bytes = 25473
 marked = true
 
 [[files]]
@@ -8814,8 +8850,8 @@ marked = false
 
 [[files]]
 path = "docs/PROJECT_SOFTWARE_WATERMARK.md"
-sha256 = "b6c47c86e09c43c5227c59e9a55dcdf596be678668a067ab953ec220feb10ed9"
-size_bytes = 23059
+sha256 = "2ad550e9d99f93f8d7da9bc119bb385dc7da16836974bda89d969b5bd210ea2e"
+size_bytes = 32550
 marked = false
 
 [[files]]
@@ -9384,8 +9420,8 @@ marked = true
 
 [[files]]
 path = "tools/mark-source-tree.py"
-sha256 = "7f024b1873406262f39d4274cff837973f2f47ce491afc3e61247df50887e4bc"
-size_bytes = 9832
+sha256 = "f4b31570e5484c9a74fc6466fd6c6dfa6e631e4a1ef7b04639b0f7e3f13e4392"
+size_bytes = 9849
 marked = true
 
 [[files]]
@@ -9414,8 +9450,8 @@ marked = true
 
 [[files]]
 path = "tools/project-ci-compiler.py"
-sha256 = "cf9292f91aa3ebd0fed85672b03ce3e066cb9004d3c6c9997b2910903ebc7473"
-size_bytes = 25842
+sha256 = "a109bab53d6aceea933bb2a811b1b1b80a116b6a5de22e6fcbc55abc837ed080"
+size_bytes = 28215
 marked = true
 
 [[files]]
@@ -9438,8 +9474,8 @@ marked = true
 
 [[files]]
 path = "tools/project-postprocess.py"
-sha256 = "7e21654605ace5cce7bf31d222e596c9f3c5bf9306d4fe03f0617c9fa50e76df"
-size_bytes = 43036
+sha256 = "f378de95b4ecc7c36451a48abd69651d5c1fda7dbfc46e5201fffe6a13bceeb1"
+size_bytes = 43195
 marked = true
 
 [[files]]
@@ -9458,6 +9494,12 @@ marked = false
 path = "tools/software-watermark/FileVeilWatermark.cpp"
 sha256 = "57e3fde71bac61d0c77fd16efeed66e0b42c44039c6ee98316c89895a0cd85d1"
 size_bytes = 29838
+marked = true
+
+[[files]]
+path = "tools/software-watermark/aether-check.py"
+sha256 = "7e596c459ff078c211d6e2d71bc1958a4d9fcb58236ef7a8bc0a55ef407dfc2e"
+size_bytes = 17568
 marked = true
 
 [[files]]
@@ -9586,4 +9628,4 @@ sha256 = "ca3937f947b87a979384155fb2e17b72ca70a2bc7750d220c8e74e957ed03213"
 size_bytes = 17301
 marked = true
 
-# FVPROV1 279963 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJiNWRmNTgxMjJiOGUzZDIzMmIwMTUzYTQ0ZTdhZTAyYjkzOGQ0ODljYTg3ZWU0YTNiZGJkYzIwZjJkMTMxMGMwIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLXRyZWUifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI3NGVlOGMwMmJlZTRjYTZkYmU5MDI4OTFjNzEzMmNiNmMwODYwYmEzZTJlYTZhZDQ3Njk1YThiNDM1NTUyNjc0ZWYyMzViMDI3NTlhMWY0MTJlZmMyNTUxMTc1NmU4ZDFhYzQ2ZDQzZjA5YmI5MWUyN2FjMWM0MjM1NWVlN2MwZCJ9XX1d FVPROV1-END
+# FVPROV1 281176 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhOTNkNjhjNDc2MTMzNDdlYjBhNDQ2MjAwZTIzMjJmZjllMzg4OWQ3OTA3YTJjM2RjZGFiYjQ2OGUxODYzNWVkIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLXRyZWUifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI3ZWIxZmM1N2FlYjgzZmFjMjcyZGYzYzUwNGFmMDA0OWYwNTM4ZmM0MWVjNzE2NjAzZjNlYmMwM2E5MjQzYmQ4MGY0OGRiZWNlOThhMDg2ZDUwMGM5MmJlYTQ5NWEwNmQxMDYzNGQ5ZTUwNTk1ZWE0ODFmZDc4ZTcwZTFiMmYwNyJ9XX1d FVPROV1-END

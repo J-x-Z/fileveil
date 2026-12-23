@@ -1142,6 +1142,15 @@
     "A saída completa da compilação foi assinada. Salve o relatório JSON para exportar o comprovante público.",
     "Результат сборки подписан целиком. Сохраните отчёт JSON, чтобы экспортировать подтверждение."
   ],
+  "Accelerate SHA-256 checks (64-bit apps linked to OpenSSL 3 only)": [
+    "SHA-256 検証を高速化（OpenSSL 3 にリンクした 64 ビットアプリのみ）",
+    "SHA-256 검증 가속 (OpenSSL 3에 연결된 64비트 앱 전용)",
+    "Acelerar la verificación SHA-256 (solo aplicaciones de 64 bits enlazadas con OpenSSL 3)",
+    "Accélérer la vérification SHA-256 (applications 64 bits liées à OpenSSL 3 uniquement)",
+    "SHA-256-Prüfung beschleunigen (nur für 64-Bit-Apps mit OpenSSL 3)",
+    "Acelerar a verificação SHA-256 (somente aplicativos de 64 bits vinculados ao OpenSSL 3)",
+    "Ускорить проверку SHA-256 (только для 64-разрядных приложений с OpenSSL 3)"
+  ],
   "AetherLang compiler (optional)": [
     "AetherLang コンパイラ（任意）",
     "AetherLang 컴파일러(선택 사항)",

@@ -248,6 +248,7 @@ impl SoftwarePanel {
                 ui.small(t(language,"实验功能 · .fva 签名包不会运行输入文件。仅有足够空间的 .aqi 电路会嵌入副本指纹。","Experimental · .fva packages never run input files. Only .aqi circuits with enough capacity get an embedded fingerprint."));
                 if !cfg!(feature="aether"){ui.small(t(language,"此版本仅支持 .aeth、.ath 和 .wasm，.aqi 和 .adk 需原生 Aether 组件。","This build supports .aeth, .ath and .wasm. QISA and ADK require the native Aether feature."));}
                 if self.request.action==SoftwareAction::Pin{
+                    ui.checkbox(&mut self.request.pin_openssl,t(language,"加速 SHA-256 校验（仅限已链接 OpenSSL 3 的 64 位应用）","Accelerate SHA-256 checks (64-bit apps linked to OpenSSL 3 only)"));
                     ui.small(t(language,"请选择 .fvap 凭据和发行文件，填入独立获取的受信任公钥。生成的模块只校验内存中的资源，不需要私钥。","Choose a .fvap receipt and the issued file. Supply independently trusted public keys. The module checks asset bytes in memory without a private key."));
                 }else if self.request.action==SoftwareAction::Proof{
                     ui.small(t(language,"选择 .fva 或构建报告 JSON 和原签名密钥。将 .fvap 凭据与发行文件一起分享，不必公开原件。","Select a .fva or build report JSON and the original key. Share the .fvap receipt and issued file without the source."));
@@ -398,6 +399,7 @@ impl SoftwarePanel {
         request.key = self.identity.key();
         let package = !forensics && request.mode == SoftwareMode::Aether;
         request.encrypt &= package && request.action == SoftwareAction::Mark;
+        request.pin_openssl &= package && request.action == SoftwareAction::Pin;
         if package {
             request.allow_execution = false;
             request.plugin_path = None;
@@ -821,6 +823,7 @@ mod tests {
     fn aether_pin_requires_anchors_and_strips_stale_identity_and_execution() {
         let mut panel = SoftwarePanel::default();
         panel.request.action = SoftwareAction::Pin;
+        panel.request.pin_openssl = true;
         panel.select_input("release.fvap".into(), false);
         panel.identity.file = Some("private.key".into());
         panel.request.disclose_private = true;
@@ -833,6 +836,9 @@ mod tests {
         assert!(panel.can_submit());
         let request = panel.prepared_request(false).unwrap();
         assert_eq!(request.action, SoftwareAction::Pin);
+        assert!(request.pin_openssl);
+        panel.request.action = SoftwareAction::Verify;
+        assert!(!panel.prepared_request(false).unwrap().pin_openssl);
         assert!(
             request.key.is_none()
                 && !request.disclose_private
@@ -902,3 +908,5 @@ mod tests {
         }
     }
 }
+
+// FVPROV1 43828 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI3MjVhNzE3NjMwNTM3MGI4ZGUwZjhiYTc5NWM0ZmJiN2U3MjY2MGU0NGRhYjQwOTc0MDIyZmNkNWFlODZmNDI1IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1ndWkvc3JjL3NvZnR3YXJlX3VpLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiY2Q5ZDRkZmFkMDNmNTQ2Y2E5YmJhNTFiZDgwZWRkZTNmODk1MWUyNTM0ZWJiNGIzZjhiZTg0MzUwZGI4YjAyZDYzMDJmNTZjOGQyNTc1MzFjNTlkMDBiZTc4Y2E0MWI5YzM3YmU3ZmFkZGZmYzE2NjBiYTQzOThiOGIyMDEyMGEifV19XQ== FVPROV1-END

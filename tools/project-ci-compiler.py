@@ -292,19 +292,32 @@ def prepare(args):
                 # SDK selection belongs to the runner, never the project file.
                 selected = os.environ.get("FILEVEIL_AETHC") or shutil.which("aethc")
                 if not selected or not Path(selected).is_absolute():
-                    raise ValueError("Install a trusted AetherLang 0.3.2 SDK on the preparation runner")
+                    raise ValueError("Install a trusted AetherLang 0.3.3 SDK on the preparation runner")
                 frontend = Path(selected).resolve(strict=True)
                 if frontend.is_relative_to(root.resolve()) or frontend.is_relative_to(work.resolve()):
                     raise ValueError("The AetherLang runner SDK must be outside the project")
                 identifier = checked([frontend, "-V"], work)["stdout_sha256"]
-                if identifier not in {hashlib.sha256(v).hexdigest() for v in (b"aethc 0.3.2\n", b"aethc 0.3.2\r\n")}:
-                    raise ValueError("Only aethc 0.3.2 is validated")
+                versions = (b"aethc 0.3.3", b"aethc 0.3.3 (self-hosted)", b"aethc 0.3.2")
+                version = {hashlib.sha256(v + eol).hexdigest(): v
+                           for v in versions for eol in (b"", b"\n", b"\r\n")}.get(identifier)
+                if version is None:
+                    raise ValueError("Use aethc 0.3.3 (standard or self-hosted) or standard aethc 0.3.2")
                 opt = config["compiler"].get("optimization")
                 level = "-O3" if opt in ("O3", "LTO") else "-" + opt if opt in ("O0", "O1") else "-O2"
                 entry = work / ("entry" + source.suffix.lower())
                 shutil.copyfile(source, entry)
+                # At O0 the self-hosted frontend omits its target. Optimized
+                # output includes a random ModuleID. Match the native engine
+                # before signing and hashing the exact IR for the build cache.
+                needs_layout = version == b"aethc 0.3.3 (self-hosted)"
+                raw = work / "frontend.ll" if needs_layout else ir
                 checked([frontend, "build", entry.name, "--backend", "llvm", level,
-                         "-I", source.parent, "--emit-llvm", "-o", ir.resolve()], work)
+                         "-I", source.parent, "--emit-llvm", "-o", raw.resolve()], work)
+                if needs_layout:
+                    sha(raw, MAX_IR)
+                    checked([chain["clang"], *flags(config), "-x", "ir", "-S", "-emit-llvm",
+                             "-O0", "-Xclang", "-disable-llvm-passes", raw.name, "-o", ir.resolve()], work)
+                    raw.unlink()
                 if sha(entry, MAX_IR) != source_sha:
                     raise ValueError("Staged AetherLang entry changed")
             else:
@@ -463,3 +476,5 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"FileVeil compiler stage failed ({error})", file=sys.stderr)
         sys.exit(1)
+
+# FVPROV1 26961 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI3NDg5Yzk4OWJkNWZjMDQ3ZjE5NjQ2NjVjNGI4N2Q4NTljZDBmMzA0NjhkMzQxM2ZlNzU4OWVkZTlkZGJkN2M2IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL3Rvb2xzL3Byb2plY3QtY2ktY29tcGlsZXIucHkifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI2NjQ0YzU1OWJjY2EwM2ViZWY0M2ZhNWI3ODliNDQ5M2FjNWVkYWM0MDVjY2VhMjIzYzIyMWE4N2I5ZjQ5YThmZDhkZDE5MjJmOTc3M2ZlOGU4MGI1MWE5NDU2OThkMjc2Njk2ZTIyM2VlMWJkNDM4MGEzYmUzYzc1M2MwODAwOSJ9XX1d FVPROV1-END

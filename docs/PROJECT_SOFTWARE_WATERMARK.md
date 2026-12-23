@@ -179,7 +179,9 @@ python tools/project-acceptance.py --fileveil target/debug/fileveil \
 
 验收依次覆盖三个 CI 发行版本、两个 Registry 发行版本、重复同步、唯一重命名、新增、删除、修改、构建失败阻断以及独立 Python/OpenSSL 证据检查。私有测试密钥放在隔离工程之外，继承的 CI Secret 不传入构建；默认策略下，原始源码及发行文件保持原字节。macOS 另外验证两个程序已有的 ad-hoc 代码签名。EFI 和 kernel 文件在此仅作为不透明字节保留对照，不代表启动或内核运行验收。该本地入口与可复用 CI 共享实际后处理器。运行范围、CLI 摘要、耗时及各命令结果写入 `summary.json`，具体平台是否通过以该记录为准。
 
-## AetherLang 0.3.2 的签名、加密和副本识别（实验）
+<a id="aetherlang"></a>
+
+## AetherLang 的签名、加密和副本识别（实验）
 
 在桌面 Lab 的软件水印页选择 Aether 签名包。项目注册表与本地 CI 的编译目标可选择 `aether_source`。未选择编译目标时，项目仍按原策略记录发行物，默认保留原字节。
 
@@ -190,12 +192,14 @@ python tools/project-acceptance.py --fileveil target/debug/fileveil \
 | `.aqi` | 解析 AQI1 指令、参数及源码映射。无分支且有足够独立门对时，按副本调整同类型、同参数且作用于不同量子位的相邻单量子门顺序。同步移动位置表，复查归一化内容。 |
 | 编译器或 IR 模式 | 入口文件和实际生成的 LLVM IR 绑定到同一作品。JSON 报告中的 `advanced.software.aether_receipt` 另签最终文件摘要。链接、签名或 strip 改变文件字节后需重新绑定发行摘要。 |
 
-本机构建使用可信 [AetherLang SDK 0.3.2](https://github.com/J-x-Z/AetherLang/releases/tag/v0.3.2)。编译进 FileVeil 的 `crates/fileveil-engine/aether/watermark.aeth` 还负责图片差异实验室的相关性计算。普通 Cargo 构建保留 Rust 计算路径、源码和 WASM 封装、凭证验证。AQI 与 ADK 的结构处理要求原生 `aether` 功能，可通过 `fileveil --json capabilities` 检查 `native_qisa_adk`。
+本机构建支持 [AetherLang 0.3.3](https://github.com/J-x-Z/AetherLang/tree/8fa8005b43c2a0f14ea71e37db7afa6a31da796c) 的标准编译器 `aethc` 和自举编译器 `aethc-native`，也兼容 [0.3.2](https://github.com/J-x-Z/AetherLang/releases/tag/v0.3.2) 的标准编译器。只从可信位置选择 SDK。编译进 FileVeil 的 `crates/fileveil-engine/aether/watermark.aeth` 还负责图片差异实验室的相关性计算。普通 Cargo 构建保留 Rust 计算路径、源码和 WASM 封装、凭证验证。AQI 与 ADK 的结构处理要求原生 `aether` 功能，可通过 `fileveil --json capabilities` 检查 `native_qisa_adk`。
 
 ```sh
 export FILEVEIL_AETHC=/absolute/path/to/bin/aethc
 cargo build --locked --release -p fileveil-cli -p fileveil-gui --features aether
 ```
+
+`--aethc` 和 `FILEVEIL_AETHC` 指向具体可执行文件，`--llvm-directory` 指向含 `bin/clang` 和 `bin/opt` 的 LLVM 安装目录。报告在 `advanced.software.aether_frontend.compiler` 记录实际前端。自举编译器在 O0 省略目标布局，在优化模式可能写入随机临时路径。FileVeil 在签名前用本机 Clang 补齐布局并统一 IR 模块名，这一步关闭额外优化。更换工具链或优化级别后应从相同源码重新构建并签发凭据。
 
 下面使用预先创建的私钥，所有输出路径都必须是新文件。首次使用可在项目外运行 `fileveil heritage-keygen --json -o /private/owner.key`，将结果中的 `advanced.heritage.public_key` 放进 JSON 数组。接收方通过独立可信渠道取得该数组作为 `keys.json`，每项包含 `key_id` 与 `ed25519_hex`。
 
@@ -243,6 +247,26 @@ fn accept_asset(data:*u8,size:u64)->bool {
 
 加载器应在校验失败时停止使用该资源，成功后直接使用同一块只读数据，避免再次按路径打开。更新资源后重新签发凭证、生成模块并构建应用。运行时只进行长度和摘要比较，无需 FileVeil 进程、私钥或量子模拟器。此方式依赖可信应用与构建环境，无法防止应用本身被改写，也不代替对输入格式的安全解析。MCP 无权生成模块。
 
+**将资源交给指定接收方（SDK 0.3.3）**
+
+前面的 `.fva` 由作品所有者保存。交付时，先从独立渠道核对签名公钥和接收方证书，再使用带 ML-KEM CMS 支持的 OpenSSL 和 JXZ。下例以已验证的 `issued.aqi` 为输入，单个文件大小须在 1 字节至 16 MiB 之间。
+
+```sh
+export JXZ_FILEVEIL=/absolute/path/to/fileveil
+export JXZ_OPENSSL=/absolute/path/to/openssl
+jxz asset pin issued.aqi --proof issued.fvap --trusted-keys keys.json -o src/asset_pin.aeth
+jxz asset seal issued.aqi --recipient device.crt -o issued.cms
+```
+
+`--proof` 和 `--trusted-keys` 让 JXZ 调用 FileVeil 验证发行者及精确字节。省略这两项只固定本地摘要。接收方使用 SDK 的 [secure_asset 读取器](https://github.com/J-x-Z/AetherLang/blob/8fa8005b43c2a0f14ea71e37db7afa6a31da796c/docs/SECURITY.md) 解密，由 `asset_pin::asset_matches` 校验通过后才使用同一缓冲区。接收方证书用于 ML-KEM-768 密钥封装，内容使用 AES-256-GCM。FileVeil 公开凭据仍以 Ed25519 签署。接收方不需要作者私钥。
+
+已链接 OpenSSL 3 的 64 位应用可在桌面勾选「加速 SHA-256 校验」，或用下列命令替代上面的 `jxz asset pin`。生成的模块提供 `fileveil_asset_matches` 和 `asset_matches`，在摘要计算失败、长度错误或任一字节不同的情况下返回失败。默认模块沿用 Aether 标准库，无需链接 libcrypto。
+
+```sh
+fileveil software pin issued.fvap --reference issued.aqi --trusted-keys keys.json \
+  --pin-openssl -o src/asset_pin.aeth
+```
+
 **本机实测与限制**（macOS ARM64，LLVM 21.1.8）
 
 每 16 对门承载 4 位，上限 64 位。FileVeil 用固定的四量子位模拟读取顺序信号，Rust 整数算法核对全部 16 个分量。只读取推导出的符号，绝不模拟外部提供的电路。SDK 的 9 个短电路容量都不足，实际走签名路径。8 量子位自建对照电路生成 16 个不同的发行副本，独立检测均能读出。对每块改动两对门序后仍可读出候选编号，16 份变更文件全部未通过整文件验签。这组结果仅覆盖该电路。即使数学上等价，浮点结果仍可能有微小差异。可在安装 `cryptography` 和 `PyNaCl` 的测试环境复验，按设备选择后端。
@@ -251,6 +275,8 @@ fn accept_asset(data:*u8,size:u64)->bool {
 python3 tools/software-watermark/aether-check.py --fileveil target/release/fileveil \
   --sdk /absolute/path/to/bin --copies 16 --backends cpu metal vulkan
 ```
+
+SDK 0.3.3 下此检查还会编译并运行 JXZ 生成的校验模块。可加 `--libcrypto /absolute/path/to/libcrypto.3.dylib` 同时检验 OpenSSL 3 模块。仅运行本机支持的计算后端。
 
 Grover 原生样例在 O0、O2、O3、LTO 下均可复验嵌入记录，去符号后仍能识别。去标记重建后的程序输出一致。标记版仍能观察到函数名与输出字符串。可复制的模拟状态和门序信号无法提供代码保密、防反编译或进程内 Hook 防护。
 

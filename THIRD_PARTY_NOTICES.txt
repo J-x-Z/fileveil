@@ -8,8 +8,9 @@ Cargo.lock SHA-256 86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80
 Registry package count 647
 
 Optional native AetherLang integration
-AetherLang 0.3.2 standard library, including QISA, quantum simulation and device image validation
-Source https://github.com/J-x-Z/AetherLang/tree/e90c481d191238ab9f68f3486958ff2990b16ade
+AetherLang 0.3.3 and 0.3.2 standard library, including QISA, quantum simulation and device image validation
+Source 0.3.3 https://github.com/J-x-Z/AetherLang/tree/8fa8005b43c2a0f14ea71e37db7afa6a31da796c
+Source 0.3.2 https://github.com/J-x-Z/AetherLang/tree/e90c481d191238ab9f68f3486958ff2990b16ade
 Copyright 2026 J-x-Z
 License Apache-2.0
 License text assets/licenses/external-aetherlang/LICENSE-APACHE

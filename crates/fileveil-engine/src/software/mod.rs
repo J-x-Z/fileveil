@@ -6,6 +6,7 @@ use fileveil_core::{Limits, Report, Result};
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::atomic::AtomicBool};
 
+mod aether_sdk;
 mod container;
 mod forensics;
 mod packet;
@@ -36,9 +37,10 @@ pub fn capabilities() -> serde_json::Value {
         },
         "aether_package":{"status":"experimental","schema":"fileveil.aether.asset.v1",
             "public_receipt":"fileveil.aether.issued.v1","signing":"Ed25519","encryption":"XChaCha20Poly1305","owner_only_decryption":true,"runtime_pin":"pinned_fvap_and_reference_to_aeth",
-            "byte_binding":["aeth","ath","wasm"],"native_qisa_adk":cfg!(feature="aether"),
+            "pin_backends":["aether_stdlib","openssl_3"],"byte_binding":["aeth","ath","wasm"],"native_qisa_adk":cfg!(feature="aether"),
             "qisa_order_signal":"capacity_dependent","anti_decompilation":"not_assessed"},
-        "aetherlang_llvm": {"status":"experimental","compiler":"aethc 0.3.2",
+        "aetherlang_llvm": {"status":"experimental","compiler":aether_sdk::COMPILERS[0],
+            "supported_compilers":aether_sdk::COMPILERS,
             "extensions":[".aeth",".ath"],"native_only":true,"stages":["compiler","ir"],
             "scope":"entry file and canonical LLVM IR, including compiled imports. Final byte identity requires separate verification"},
         "rustc_llvm_plugin": {"status": "unsupported", "reason": "no validated stable rustc plugin ABI; the Cargo companion workflow does not inject a rustc pass"},
@@ -105,6 +107,9 @@ pub struct SoftwareRequest {
     pub disclose_private: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub encrypt: bool,
+    /// Generate a pin for a 64-bit application that already links libcrypto 3.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pin_openssl: bool,
     pub timeout_seconds: u64,
 }
 
@@ -133,6 +138,7 @@ impl Default for SoftwareRequest {
             trusted_keys: Vec::new(),
             disclose_private: false,
             encrypt: false,
+            pin_openssl: false,
             timeout_seconds: 120,
         }
     }
@@ -175,3 +181,5 @@ mod capability_tests {
         );
     }
 }
+
+// FVPROV1 6928 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiIwMzYyODkwOGUzNjJlZmExYzc4YTk1Nzk2YTg5MjM5YzI4ZDAzMTA2NzJmZWYxZGE2MTRmYWE2YjBiOGE4MThmIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3NvZnR3YXJlL21vZC5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImI1NDI1ZmEyMGE1YjAyOGUzYmI1ZmZlMDFkYjFmMGIzZmIxYjE0NGRhNjU2ZmVjMDdmMjkxMDIwYWM5ZWRhZDFiODZlZWZiMTZmYzRhMTAyOTE2OTdjMzg1YjBmNTk4MjRlNDJkNjUwMGFlMWNiNDUyZjhjY2U3YzJhNTlhZTA2In1dfV0= FVPROV1-END

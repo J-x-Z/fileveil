@@ -309,7 +309,7 @@ impl RegistryPanel {
                     ui.selectable_value(
                         &mut target.backend,
                         CompilerBackend::AetherSource,
-                        "AetherLang 0.3.2",
+                        "AetherLang 0.3.3 / 0.3.2",
                     );
                 });
             });
@@ -744,3 +744,5 @@ mod tests {
         );
     }
 }
+
+// FVPROV1 34028 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI4MzVhM2MwMDc5ZDU5Y2JhNGQzOWRkMDAxOTExYTA5ZWI0NWJmMDMwOTNlNjJhOWZmMmZmZjIwNzRjZTlkNTNmIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1ndWkvc3JjL3JlZ2lzdHJ5X3VpLnJzIn0sInNpZ25hdHVyZXMiOlt7ImtleV9pZCI6Ijk5ZWE2M2VmY2NmZDBmZGJkNjhlMTZlZDhmMDNkMzM3ZjE1ZWMyZTRhNmEzZDY0ZTExZDcxNGVhMWU1NDI1MzMiLCJwdWJsaWNfa2V5X2hleCI6ImFkYjNlMTdjZDEyZjk1NmQwMDcwZTE2NjNmNTMxNTM3ZmNlZGY3MzA4ZDAxNjU4ZmVhNDU2ZmVlYThmN2ZiYzUiLCJzaWduYXR1cmVfaGV4IjoiY2M1YjA4ZGUyMDcxZjlhNjMxZmEwMDVmYTg0MjEwMWRjOTE3YmNiZmQxYzRmMGY5MDRjNjUzODY2NjcxNjZjMjVjYjU0MzZiMzg0NmUyYzkzOTQ1Njc0OTkwNjI5YzEzZmNmOTc5ZmNjN2JkNjg5NmM1YzY0NDU4MjY3MTZmMDMifV19XQ== FVPROV1-END
