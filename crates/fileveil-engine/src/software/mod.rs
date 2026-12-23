@@ -34,6 +34,10 @@ pub fn capabilities() -> serde_json::Value {
             "languages": ["C", "C++", "Rust"],
             "scope": "named CMake or Cargo executable targets; independent extraction and optional behavior comparison; final artifact binding requires project manifest"
         },
+        "aether_package":{"status":"experimental","schema":"fileveil.aether.asset.v1",
+            "public_receipt":"fileveil.aether.issued.v1","signing":"Ed25519","encryption":"XChaCha20Poly1305","owner_only_decryption":true,
+            "byte_binding":["aeth","ath","wasm"],"native_qisa_adk":cfg!(feature="aether"),
+            "qisa_order_signal":"capacity_dependent","anti_decompilation":"not_assessed"},
         "aetherlang_llvm": {"status":"experimental","compiler":"aethc 0.3.2",
             "extensions":[".aeth",".ath"],"native_only":true,"stages":["compiler","ir"],
             "scope":"entry file and canonical LLVM IR, including compiled imports. Final byte identity requires separate verification"},
@@ -50,6 +54,8 @@ pub enum SoftwareAction {
     #[default]
     Inspect,
     Detect,
+    Extract,
+    Proof,
     Mark,
     Clean,
     Verify,
@@ -66,6 +72,7 @@ pub enum SoftwareMode {
     Ir,
     Source,
     Structure,
+    Aether,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -95,6 +102,8 @@ pub struct SoftwareRequest {
     pub test_arguments: Vec<Vec<String>>,
     pub trusted_keys: Vec<PublicKey>,
     pub disclose_private: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub encrypt: bool,
     pub timeout_seconds: u64,
 }
 
@@ -122,6 +131,7 @@ impl Default for SoftwareRequest {
             test_arguments: Vec::new(),
             trusted_keys: Vec::new(),
             disclose_private: false,
+            encrypt: false,
             timeout_seconds: 120,
         }
     }

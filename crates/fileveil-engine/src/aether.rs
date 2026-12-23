@@ -180,7 +180,7 @@ impl Layout {
     pub(crate) fn issue(&self, original: &[u8], witness: u64) -> Result<Vec<u8>> {
         let mut copy = original.to_vec();
         let pad = Self::pad(original);
-        for (index, chunk) in self.pairs.chunks_exact(BLOCK).enumerate() {
+        for (index, chunk) in self.pairs.as_chunks::<BLOCK>().0.iter().enumerate() {
             let symbol = ((witness >> (index * 4)) & 15) as u32;
             // SAFETY: pure scalar function, symbol is in [0,15].
             let code = unsafe { fv_aether_word(symbol) };
@@ -207,16 +207,22 @@ impl Layout {
         if chunks == 0 {
             return Ok(json!({"state":"insufficient_capacity","embedded":false,"blocks":0}));
         }
-        if Self::parse(observed)? != *self
-            || self.normalized(original)? != self.normalized(observed)?
-        {
+        if Self::parse(observed)? != *self {
             return Ok(json!({"state":"structure_mismatch","blocks":0}));
         }
+        let base = self.normalized(original)?;
+        let sample = self.normalized(observed)?;
+        if base[..self.locations] != sample[..self.locations] {
+            return Ok(json!({"state":"structure_mismatch","blocks":0}));
+        }
+        // Source-map changes alter the signed bytes, even when all gate
+        // positions still carry the expected order fingerprint.
+        let map_changed = base[self.locations..] != sample[self.locations..];
         let pad = Self::pad(original);
         let mut maximum = 0.0f64;
         let mut mismatches = 0u32;
         let mut matching_symbols = 0;
-        for (index, chunk) in self.pairs.chunks_exact(BLOCK).enumerate() {
+        for (index, chunk) in self.pairs.as_chunks::<BLOCK>().0.iter().enumerate() {
             let expected = ((witness >> (4 * index)) & 15) as u32;
             let mut bits = u16::from_le_bytes([pad[2 * index], pad[2 * index + 1]]);
             for (j, &pc) in chunk.iter().enumerate() {
@@ -231,7 +237,7 @@ impl Layout {
                 matching_symbols += 1;
             }
         }
-        let state = if mismatches == 0 {
+        let state = if mismatches == 0 && !map_changed {
             "exact"
         } else if matching_symbols == chunks {
             "candidate_only"
@@ -240,7 +246,7 @@ impl Layout {
         };
         Ok(
             json!({"method":"fileveil.qisa.order.h16.v1","state":state,"blocks":chunks,
-            "matching_symbols":matching_symbols,"changed_order_bits":mismatches,"error_radius_per_block":2,
+            "matching_symbols":matching_symbols,"source_map_changed":map_changed,"changed_order_bits":mismatches,"error_radius_per_block":2,
             "quantum_check":{"qubits":4,"signed_amplitudes_checked":chunks*16,"max_abs_error":maximum,
             "backend":"aetherlang_cpu_state_vector"},"authority":"signed_file_digest_only"}),
         )
@@ -283,6 +289,102 @@ fn decode(bits: u16) -> Result<(Option<u32>, f64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn fixture(count: u32, jump: bool) -> Vec<u8> {
+        let mut ops = vec![(11, 0), (11, 1), (12, 0), (12, 1)];
+        if jump {
+            ops.push((15, 5));
+        }
+        for _ in 0..count {
+            ops.extend([(1, 0), (1, 1)]);
+        }
+        ops.extend([(18, 0), (16, 0), (16, 1), (17, 0), (17, 1), (20, 0)]);
+        let words = ops.len() as u32;
+        let mut data = vec![0x31495141, 1, 32 + words * 24, 2, 0, words, 0, 0];
+        for (op, idx) in ops {
+            data.extend([op, idx, 0, 0]);
+        }
+        for i in 0..words {
+            data.extend([i + 1, 1]);
+        }
+        data.into_iter().flat_map(u32::to_le_bytes).collect()
+    }
+
+    #[test]
+    fn bounded_qisa_rejects_malformed_images_and_preserves_control_flow() {
+        let sample = fixture(16, false);
+        let layout = Layout::parse(&sample).unwrap();
+        assert_eq!(layout.stats()["fingerprint_bits"], 4);
+        let issued = layout.issue(&sample, 3).unwrap();
+        assert_eq!(
+            layout.signal(&sample, &issued, 3).unwrap()["state"],
+            "exact"
+        );
+        assert_eq!(
+            layout.signal(&sample, &issued, 5).unwrap()["state"],
+            "mismatch"
+        );
+        let mut copy = issued.clone();
+        for i in [0, 1] {
+            layout.swap(&mut copy, layout.pairs[i]).unwrap();
+        }
+        assert_eq!(
+            layout.signal(&sample, &copy, 3).unwrap()["state"],
+            "candidate_only"
+        );
+        let mut changed = issued.clone();
+        changed[layout.locations..].fill(0);
+        assert_eq!(
+            layout.signal(&sample, &changed, 3).unwrap()["state"],
+            "candidate_only"
+        );
+        let mut wrong = issued.clone();
+        wrong[32 + 4 * 16] = 2;
+        assert_eq!(
+            layout.signal(&sample, &wrong, 3).unwrap()["state"],
+            "structure_mismatch"
+        );
+        for bytes in [fixture(15, false), fixture(64, true)] {
+            let short = Layout::parse(&bytes).unwrap();
+            assert_eq!(short.stats()["fingerprint_bits"], 0);
+            assert_eq!(short.issue(&bytes, 5).unwrap(), bytes);
+        }
+        for i in [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44] {
+            let mut bad = sample.clone();
+            bad[i..i + 4].fill(0xff);
+            assert!(Layout::parse(&bad).is_err(), "offset {i}");
+        }
+        assert!(Layout::parse(&sample[..sample.len() - 1]).is_err());
+        assert!(Layout::parse(&sample[..31]).is_err());
+        assert!(Layout::parse(&vec![0u8; 2_097_185]).is_err());
+        let wide = fixture(270, false);
+        let max = Layout::parse(&wide).unwrap();
+        assert_eq!(max.stats()["fingerprint_bits"], 64);
+        let copy = max.issue(&wide, u64::MAX).unwrap();
+        assert_eq!(
+            max.signal(&wide, &copy, u64::MAX).unwrap()["state"],
+            "exact"
+        );
+    }
+
+    #[test]
+    fn adk_header_and_sdk_digest_checked_even_for_unaligned_data() {
+        let mut image: Vec<u8> = [0x314b4441u32, 1, 2, 64, 1, 1, 3, 0, 0, 0, 0, 0]
+            .into_iter()
+            .flat_map(u32::to_le_bytes)
+            .collect();
+        image.extend(b"abc");
+        image.extend(Sha256::digest(&image));
+        let mut unaligned = vec![0];
+        unaligned.extend(&image);
+        assert_eq!(device(&unaligned[1..]).unwrap()["backend"], "metal");
+        for i in [0, 4, 8, 12, 16, 20, 24, 28, 40, 48, 60] {
+            let mut bad = image.clone();
+            bad[i] ^= 0x80;
+            assert!(device(&bad).is_err());
+        }
+        assert!(device(b"ADK1").is_err());
+    }
+
     #[test]
     fn every_spectrum_matches_integer_control_and_inversion_is_rejected() {
         for s in 0..16 {

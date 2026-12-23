@@ -409,6 +409,66 @@ fn control_binary() -> std::path::PathBuf {
 }
 
 #[test]
+fn aether_mcp_reads_public_proof_without_ever_recovering_the_owner_payload() {
+    use fileveil_engine::software::{SoftwareAction, SoftwareMode, SoftwareRequest};
+    let directory = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
+    let root = directory.path();
+    let original = root.join("module.aeth");
+    fs::write(&original, b"fn main()->i32{return 42;}").unwrap();
+    let key = root.join("owner.key");
+    SigningKey::generate().unwrap().save_new(&key).unwrap();
+    let marked = root.join("module.aeth.fva");
+    let req = SoftwareRequest {
+        action: SoftwareAction::Mark,
+        mode: SoftwareMode::Aether,
+        encrypt: true,
+        input_path: original,
+        output_path: Some(marked.clone()),
+        key: Some(ProjectKey::File { path: key.clone() }),
+        work_id: "private-work-name".into(),
+        copy_id: "copy".into(),
+        ..Default::default()
+    };
+    fileveil_engine::software::run(&req, &Limits::default(), &AtomicBool::new(false)).unwrap();
+    let before = fs::read(&marked).unwrap();
+    let mut client = Client::new(root, true, Some(&key));
+    let request = |options: serde_json::Value| json!({"name":"fileveil_software_verify","arguments":{"path":marked,"options_json":options.to_string()}});
+    let response = client.request("tools/call", request(json!({})));
+    assert!(
+        contains_field(
+            &response,
+            "verification_scope",
+            &json!("signature_and_ciphertext_only")
+        ),
+        "{response}"
+    );
+    assert!(!response.to_string().contains("private-work-name"));
+    for options in [
+        json!({"mode":"aether","key":{"kind":"file","path":key}}),
+        json!({"mode":"aether","disclose_private":true}),
+        json!({"mode":"aether","aethc":key}),
+        json!({"mode":"aether","allow_execution":true}),
+    ] {
+        let denied = client.request("tools/call", request(options));
+        assert_eq!(
+            denied["result"]["structuredContent"]["result"], "blocked",
+            "{denied}"
+        );
+    }
+    let output = root.join("unexpected.aeth");
+    let denied = client.request(
+        "tools/call",
+        json!({"name":"fileveil_software_clean","arguments":{"path":marked,"output":output}}),
+    );
+    assert_eq!(
+        denied["result"]["structuredContent"]["result"], "blocked",
+        "{denied}"
+    );
+    assert!(!output.exists());
+    assert_eq!(before, fs::read(&marked).unwrap());
+}
+
+#[test]
 fn software_mcp_decodes_only_with_a_granted_key_and_cleans_into_a_verified_new_copy() {
     use fileveil_engine::software::{SoftwareAction, SoftwareMode, SoftwareRequest};
     let directory = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
@@ -580,5 +640,3 @@ fn registry_mcp_batch_supports_more_than_eight_explicit_independent_signing_keys
         );
     }
 }
-
-// FVPROV1 21739 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI0NzBiZTk0MDBlZGNhNzlmMzc3YzEzN2U5MDJhMzgyMmM3Y2RmYmMyZjg3MTNjYjExMDE4NjNiYjhmYzJkOGY2IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1ndWkvdGVzdHMvcHJvamVjdF9tY3AucnMifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI5ZjFkMzQ3YjEyMjM0ZTFmNDA0YzQ3NGRmMTM2MjVkOWYzYWUzYWMyMjRmMjIzN2U3NWE2MDM0NmY5Y2E1Y2MyMDE4NDdkYjY1MDJjYWU3OGVkYTgzYzI5YzhlY2Q0YWVhMmM0ZWM0ODljNjZlN2IwN2Q5MjY4MTY0NTQzMGIwNSJ9XX1d FVPROV1-END

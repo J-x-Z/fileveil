@@ -566,10 +566,20 @@ fn job_kind(name: &str, arguments: &Map<String, Value>) -> Result<JobKind, Strin
             .and_then(Value::as_str)
             .and_then(|encoded| serde_json::from_str::<Value>(encoded).ok())
             .is_some_and(|options| options.get("mode").is_some());
-        if request.action == SoftwareAction::Clean && !explicit_mode {
-            request.mode = SoftwareMode::Structure;
-        }
         request.input_path = path(arguments, "path");
+        if !explicit_mode {
+            let ext = request
+                .input_path
+                .extension()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if matches!(ext.as_str(), "fva" | "fvap" | "adk" | "aqi") {
+                request.mode = SoftwareMode::Aether;
+            } else if request.action == SoftwareAction::Clean {
+                request.mode = SoftwareMode::Structure;
+            }
+        }
         request.output_path = arguments.get("output").map(|_| path(arguments, "output"));
         request.reference_path = arguments
             .get("reference")
@@ -1003,7 +1013,11 @@ fn tools() -> Vec<Value> {
             "Detect software watermarks",
             true,
         ),
-        ("fileveil_software_verify", "Verify software evidence", true),
+        (
+            "fileveil_software_verify",
+            "Verify software evidence or an Aether package using public information only",
+            true,
+        ),
         (
             "fileveil_software_compare",
             "Compare software containers",
@@ -1101,5 +1115,3 @@ mod tests {
         );
     }
 }
-
-// FVPROV1 45677 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI4M2RjOWVjZDVmMzFhNGZlNzlmODU0Y2ZlYzc3ZjU3ZDYwMTkyZDk2YjgzOWZlNjZhYjZlZTZhMWVhZGM4ZTdiIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1ndWkvc3JjL21jcC5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6IjVkYTRhMTE4NjkyN2I4ZWQ4YjRmZDU4MDMxNzJkMmUwZDJmNTg3MWI2ZDIxNzcwOGNiOTQxMjc5Y2MwOTUwNDI0Y2I4MDE4NmEwZDQ3MTA5NTcyNGZjOTVlYzdmNDdmZTQzZGIyMzBlOGQ0MzFkYWJmYzA2MWI4ZjQ1OTJhNTA1In1dfV0= FVPROV1-END

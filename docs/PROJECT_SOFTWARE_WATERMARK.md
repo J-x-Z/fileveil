@@ -179,6 +179,62 @@ python tools/project-acceptance.py --fileveil target/debug/fileveil \
 
 验收依次覆盖三个 CI 发行版本、两个 Registry 发行版本、重复同步、唯一重命名、新增、删除、修改、构建失败阻断以及独立 Python/OpenSSL 证据检查。私有测试密钥放在隔离工程之外，继承的 CI Secret 不传入构建；默认策略下，原始源码及发行文件保持原字节。macOS 另外验证两个程序已有的 ad-hoc 代码签名。EFI 和 kernel 文件在此仅作为不透明字节保留对照，不代表启动或内核运行验收。该本地入口与可复用 CI 共享实际后处理器。运行范围、CLI 摘要、耗时及各命令结果写入 `summary.json`，具体平台是否通过以该记录为准。
 
+## AetherLang 0.3.2 的签名、加密和副本识别（实验）
+
+在桌面 Lab 的软件水印页选择 Aether 签名包。项目注册表与本地 CI 的编译目标可选择 `aether_source`。未选择编译目标时，项目仍按原策略记录发行物，默认保留原字节。
+
+| 输入 | 可验证的内容 |
+| --- | --- |
+| `.aeth`、`.ath` | 顶层 `fileveil mark` 在新副本末尾分别添加签名注释 `//` 或 `#`。使用 `software mark --mode aether` 则封装 UTF-8 原件。 |
+| `.wasm`、`.adk` | 保留发行字节。前者检查 WebAssembly v1 文件头，后者由 SDK 检查 ADK1 头、绑定布局及摘要，Rust 复核 SHA-256。文件验签不执行模块或 GPU 内核。 |
+| `.aqi` | 解析 AQI1 指令、参数及源码映射。无分支且有足够独立门对时，按副本调整同类型、同参数且作用于不同量子位的相邻单量子门顺序。同步移动位置表，复查归一化内容。 |
+| 编译器或 IR 模式 | 入口文件和实际生成的 LLVM IR 绑定到同一作品。JSON 报告中的 `advanced.software.aether_receipt` 另签最终文件摘要。链接、签名或 strip 改变文件字节后需重新绑定发行摘要。 |
+
+本机构建使用可信 [AetherLang SDK 0.3.2](https://github.com/J-x-Z/AetherLang/releases/tag/v0.3.2)。编译进 FileVeil 的 `crates/fileveil-engine/aether/watermark.aeth` 还负责图片差异实验室的相关性计算。普通 Cargo 构建保留 Rust 计算路径、源码和 WASM 封装、凭证验证。AQI 与 ADK 的结构处理要求原生 `aether` 功能，可通过 `fileveil --json capabilities` 检查 `native_qisa_adk`。
+
+```sh
+export FILEVEIL_AETHC=/absolute/path/to/bin/aethc
+cargo build --locked --release -p fileveil-cli -p fileveil-gui --features aether
+```
+
+下面使用预先创建的私钥，所有输出路径都必须是新文件。首次使用可在项目外运行 `fileveil heritage-keygen --json -o /private/owner.key`，将结果中的 `advanced.heritage.public_key` 放进 JSON 数组。接收方通过独立可信渠道取得该数组作为 `keys.json`，每项包含 `key_id` 与 `ed25519_hex`。
+
+```sh
+fileveil software mark original.aqi --mode aether --encrypt --key /private/owner.key \
+  --work-id demo --copy-id release-A -o archive.fva
+fileveil software extract archive.fva --key /private/owner.key -o issued.aqi
+fileveil software proof archive.fva --key /private/owner.key -o issued.fvap
+fileveil software verify issued.fvap --trusted-keys keys.json --reference issued.aqi
+fileveil software verify archive.fva --key /private/owner.key --reference issued.aqi --json
+fileveil software clean archive.fva --key /private/owner.key -o recovered.aqi
+```
+
+- 对外分享 `issued.aqi` 和 `issued.fvap`。凭证仅绑定发行摘要、种类与身份记录摘要，验证公钥和签名随附。省略对照文件只能检查凭证本身。仅有裸电路不能确认归属。固定公钥确认签署方，签名本身不裁定著作权。
+- `.fva` 存放原件。省略 `--encrypt` 时原件公开可读。启用后，FileVeil 从所有者密钥通过分域 HKDF 派生专用密钥，用 [XChaCha20-Poly1305](https://docs.rs/chacha20poly1305/0.11.0/chacha20poly1305/) 和随机 24 字节 nonce 加密，通过 Ed25519 认证封装头与负载摘要。单独备份私钥，丢失后不能解密旧包。已导出的发行文件为明文。
+- 单项资产上限为 16 MiB 加 80 字节，AQI 最多 65,536 条指令、2,097,184 字节。原生程序与 IR 的凭证对照遵守普通文件限制。封装范围为文件数据，拒绝资源叉，副本省略普通扩展属性，保留的系统安全标记可能含下载来源。
+- MCP 只在授权路径内公开检查，不解密、导出、编译或执行 Aether 输入。验证加密包而未提供密钥只能确认外层。请检查 JSON 的 `result`、`trust` 和 `verification_scope`，退出码 4 包含部分验证或失败。
+
+用本机的 `aethc`、兼容 LLVM 和可信 FileVeil Pass 编译自己控制的源文件。只对可信测试样例附加 `--allow-execution` 才能运行行为对照。可用 `--mode ir` 输出标记 IR。
+
+```sh
+fileveil software mark example.aeth --mode compiler --aethc "$FILEVEIL_AETHC" \
+  --llvm-directory "$LLVM_DIR" --plugin "$FILEVEIL_PLUGIN" --key /private/owner.key \
+  --work-id demo --copy-id release-A -o example --json > build.json
+fileveil software proof build.json --key /private/owner.key -o example.fvap
+fileveil software verify example.fvap --trusted-keys keys.json --reference example
+```
+
+**本机实测与限制**（macOS ARM64，LLVM 21.1.8）
+
+每 16 对门承载 4 位，上限 64 位。FileVeil 用固定的四量子位模拟读取顺序信号，Rust 整数算法核对全部 16 个分量。只读取推导出的符号，绝不模拟外部提供的电路。SDK 的 9 个短电路容量都不足，实际走签名路径。8 量子位自建对照电路生成 16 个不同的发行副本，独立检测均能读出。对每块改动两对门序后仍可读出候选编号，16 份变更文件全部未通过整文件验签。这组结果仅覆盖该电路。即使数学上等价，浮点结果仍可能有微小差异。可在安装 `cryptography` 和 `PyNaCl` 的测试环境复验，按设备选择后端。
+
+```sh
+python3 tools/software-watermark/aether-check.py --fileveil target/release/fileveil \
+  --sdk /absolute/path/to/bin --copies 16 --backends cpu metal vulkan
+```
+
+Grover 原生样例在 O0、O2、O3、LTO 下均可复验嵌入记录，去符号后仍能识别。去标记重建后的程序输出一致。标记版仍能观察到函数名与输出字符串。可复制的模拟状态和门序信号无法提供代码保密、防反编译或进程内 Hook 防护。
+
 ## 0.7 工程级编译集成
 
 `tools/software-watermark/project-build.py` 为明确选择的 CMake/Cargo 可执行目标提供完整的 baseline → signed companion → marked build → independent detection/decode → strip → clean rebuild → behavior comparison。它复用 Rust 的 Ed25519、ChaCha20Poly1305 和 CRT IR 协议，原源码不作修改。Cargo 使用标准 `cargo rustc --bin` 链接已验证的 companion object；不依赖不稳定的 rustc 插件 ABI，也不将此路径描述为对 Rust 原 IR 的变换。CMake 以配置期 hook 给指定目标添加同一 object。Cargo 的优化与 LTO 通过 profile 传递给整个依赖图，避免仅对末级 crate 设置 LTO 导致缺失 bitcode。

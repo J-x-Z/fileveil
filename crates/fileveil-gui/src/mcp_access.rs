@@ -322,7 +322,18 @@ impl AccessPolicy {
             }
             JobKind::Software { mut request } => {
                 use fileveil_engine::software::{SoftwareAction, SoftwareMode};
+                let aether = request.mode == SoftwareMode::Aether;
                 if request.allow_execution
+                    || request.encrypt
+                    || (aether
+                        && (request.key.is_some()
+                            || request.disclose_private
+                            || !matches!(
+                                request.action,
+                                SoftwareAction::Inspect
+                                    | SoftwareAction::Detect
+                                    | SoftwareAction::Verify
+                            )))
                     || request.llvm_directory.is_some()
                     || request.aethc.is_some()
                     || request.plugin_path.is_some()
@@ -331,18 +342,24 @@ impl AccessPolicy {
                     || request.target_triple.is_some()
                     || matches!(
                         request.action,
-                        SoftwareAction::Mark | SoftwareAction::BuildPlugin | SoftwareAction::Lab
+                        SoftwareAction::Mark
+                            | SoftwareAction::BuildPlugin
+                            | SoftwareAction::Lab
+                            | SoftwareAction::Extract
+                            | SoftwareAction::Proof
                     )
                     || (request.action == SoftwareAction::Clean
                         && request.mode != SoftwareMode::Structure)
                 {
                     return Err(denied(
-                        "MCP software operations cannot compile, execute programs or select toolchains",
+                        "MCP software cannot compile, execute or select tools. Aether access is limited to public, read-only verification",
                     ));
                 }
                 // Read-only actions always inspect bytes. The caller's mode
                 // cannot turn container inspection into compiler execution.
-                request.mode = SoftwareMode::Structure;
+                if !aether {
+                    request.mode = SoftwareMode::Structure;
+                }
                 match &mut request.key {
                     Some(fileveil_engine::project::ProjectKey::File { path }) => {
                         let bound = self.input(path)?;

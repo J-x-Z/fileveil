@@ -736,5 +736,419 @@
     "Wiederverwendeter SHA-256-Cache",
     "Cache SHA-256 reutilizado",
     "Повторно использованный кеш SHA-256"
+  ],
+  "Optional extraction key": [
+    "抽出用の鍵（任意）",
+    "추출 키(선택 사항)",
+    "Clave de extracción opcional",
+    "Clé d’extraction facultative",
+    "Optionaler Ausleseschlüssel",
+    "Chave de extração opcional",
+    "Ключ извлечения (необязательно)"
+  ],
+  "Signing identity": [
+    "署名者",
+    "서명자",
+    "Identidad de firma",
+    "Identité de signature",
+    "Signaturidentität",
+    "Identidade de assinatura",
+    "Удостоверение подписанта"
+  ],
+  "System key store": [
+    "システムの鍵ストア",
+    "시스템 키 저장소",
+    "Almacén de claves del sistema",
+    "Trousseau du système",
+    "Systemschlüsselspeicher",
+    "Armazenamento de chaves do sistema",
+    "Системное хранилище ключей"
+  ],
+  "Choose key file": [
+    "鍵ファイルを選択",
+    "키 파일 선택",
+    "Elegir archivo de clave",
+    "Choisir un fichier de clé",
+    "Schlüsseldatei auswählen",
+    "Escolher arquivo de chave",
+    "Выбрать файл ключа"
+  ],
+  "AetherLang, C/C++, LLVM IR and built artifacts. Signing and encryption stay on this device.": [
+    "AetherLang、C/C++、LLVM IR、ビルド成果物に対応。署名と暗号化はこの端末で行います。",
+    "AetherLang, C/C++, LLVM IR 및 빌드 결과물을 지원합니다. 이 기기에서 서명하고 암호화합니다.",
+    "Admite AetherLang, C/C++, LLVM IR y artefactos compilados. La firma y el cifrado se realizan en este dispositivo.",
+    "AetherLang, C/C++, LLVM IR et fichiers compilés. La signature et le chiffrement restent sur cet appareil.",
+    "AetherLang, C/C++, LLVM IR und Build-Artefakte. Signierung und Verschlüsselung erfolgen lokal.",
+    "AetherLang, C/C++, LLVM IR e artefatos compilados. A assinatura e a criptografia são locais.",
+    "AetherLang, C/C++, LLVM IR и результаты сборки. Подпись и шифрование выполняются на устройстве."
+  ],
+  "Processing stage": [
+    "処理段階",
+    "처리 단계",
+    "Etapa de procesamiento",
+    "Étape de traitement",
+    "Verarbeitungsschritt",
+    "Etapa de processamento",
+    "Этап обработки"
+  ],
+  "Source copy": [
+    "ソースのコピー",
+    "소스 사본",
+    "Copia del código fuente",
+    "Copie du code source",
+    "Quelltextkopie",
+    "Cópia do código-fonte",
+    "Копия исходного кода"
+  ],
+  "Compiler build": [
+    "コンパイラでビルド",
+    "컴파일러 빌드",
+    "Compilar",
+    "Compilation",
+    "Kompilieren",
+    "Compilar",
+    "Сборка компилятором"
+  ],
+  "Aether package": [
+    "Aether 署名パッケージ",
+    "Aether 서명 패키지",
+    "Paquete Aether",
+    "Paquet Aether",
+    "Aether-Paket",
+    "Pacote Aether",
+    "Пакет Aether"
+  ],
+  "Choose input": [
+    "入力を選択",
+    "입력 선택",
+    "Elegir entrada",
+    "Choisir l’entrée",
+    "Eingabe wählen",
+    "Escolher entrada",
+    "Выбрать исходный файл"
+  ],
+  "Use selected file": [
+    "選択したファイルを使用",
+    "선택한 파일 사용",
+    "Usar archivo seleccionado",
+    "Utiliser le fichier sélectionné",
+    "Ausgewählte Datei verwenden",
+    "Usar arquivo selecionado",
+    "Использовать выбранный файл"
+  ],
+  "Experimental · .fva packages never run input files. Only .aqi circuits with enough capacity get an embedded fingerprint.": [
+    "実験版 · .fva の処理では入力を実行しません。指紋を埋め込めるのは十分な容量の .aqi 回路のみです。",
+    "실험 기능 · .fva 처리 시 입력을 실행하지 않습니다. 여유 공간이 충분한 .aqi 회로에만 식별자를 삽입합니다.",
+    "Experimental · El formato .fva no ejecuta el archivo. Solo se inserta una huella en circuitos .aqi con capacidad suficiente.",
+    "Expérimental · Le traitement .fva n’exécute aucun fichier. Seuls les circuits .aqi de capacité suffisante reçoivent une empreinte intégrée.",
+    "Experimentell · .fva führt keine Eingaben aus. Nur .aqi-Schaltungen mit genügend Kapazität erhalten einen eingebetteten Fingerabdruck.",
+    "Experimental · O formato .fva não executa a entrada. Só circuitos .aqi com capacidade suficiente recebem uma impressão digital interna.",
+    "Экспериментально · При обработке .fva входные файлы не запускаются. Метка встраивается только в схемы .aqi достаточной ёмкости."
+  ],
+  "This build supports .aeth, .ath and .wasm. QISA and ADK require the native Aether feature.": [
+    "このビルドは .aeth、.ath、.wasm に対応します。QISA と ADK にはネイティブ Aether 機能が必要です。",
+    "이 빌드는 .aeth, .ath, .wasm을 지원합니다. QISA 및 ADK에는 네이티브 Aether 기능이 필요합니다.",
+    "Esta versión admite .aeth, .ath y .wasm. QISA y ADK requieren Aether nativo.",
+    "Cette version accepte .aeth, .ath et .wasm. QISA et ADK exigent le composant Aether natif.",
+    "Dieser Build unterstützt .aeth, .ath und .wasm. QISA und ADK erfordern die native Aether-Funktion.",
+    "Esta versão aceita .aeth, .ath e .wasm. QISA e ADK exigem o componente Aether nativo.",
+    "Сборка поддерживает .aeth, .ath и .wasm. Для QISA и ADK нужен нативный модуль Aether."
+  ],
+  "Select a .fva or build report JSON and the original key. Share the .fvap receipt and issued file without the source.": [
+    ".fva またはビルドレポートの JSON と元の鍵を選択します。ソースは渡さず、配布ファイルと .fvap 証明書を共有できます。",
+    ".fva 또는 빌드 보고서 JSON과 원래 키를 선택하세요. 소스 없이 .fvap 증명서와 배포 파일을 공유할 수 있습니다.",
+    "Elige el .fva o el informe JSON de compilación y la clave original. Comparte el comprobante .fvap y la copia sin divulgar el código.",
+    "Sélectionnez le .fva ou le rapport de compilation JSON et la clé d’origine. Partagez le justificatif .fvap avec le fichier distribué, sans le code source.",
+    ".fva oder JSON-Buildbericht und ursprünglichen Schlüssel auswählen. Den .fvap-Nachweis mit der Ausgabedatei ohne Quelltext weitergeben.",
+    "Escolha o .fva ou relatório JSON da compilação e a chave original. Compartilhe o comprovante .fvap e a cópia sem o código-fonte.",
+    "Выберите .fva или отчёт сборки JSON и исходный ключ. Передайте получателю файл и подтверждение .fvap без исходного кода."
+  ],
+  "Encrypt the entire asset": [
+    "ファイル全体を暗号化",
+    "파일 전체 암호화",
+    "Cifrar el archivo completo",
+    "Chiffrer tout le fichier",
+    "Gesamte Datei verschlüsseln",
+    "Criptografar o arquivo inteiro",
+    "Зашифровать весь файл"
+  ],
+  "Decryption needs the same private key. Keep it backed up separately.": [
+    "復号には同じ秘密鍵が必要です。鍵は別にバックアップしてください。",
+    "복호화하려면 같은 개인 키가 필요합니다. 키는 따로 백업하세요.",
+    "Para descifrar se necesita la misma clave privada. Guarda una copia de seguridad por separado.",
+    "La même clé privée est requise pour déchiffrer. Conservez-en une sauvegarde à part.",
+    "Zum Entschlüsseln ist derselbe private Schlüssel erforderlich. Separat sichern.",
+    "A descriptografia exige a mesma chave privada. Guarde uma cópia de segurança separada.",
+    "Для расшифровки нужен тот же закрытый ключ. Сохраните его резервную копию отдельно."
+  ],
+  "The signed package includes the readable original. Use Extract to share the issued copy.": [
+    "署名パッケージの原本は読み取り可能です。配布用コピーは「抽出」で取り出してください。",
+    "서명 패키지에는 읽을 수 있는 원본이 들어 있습니다. 배포용 사본은 추출하세요.",
+    "El paquete contiene el original legible. Usa Extraer para compartir la copia emitida.",
+    "Le paquet signé contient l’original lisible. Utilisez Extraire pour partager la copie distribuée.",
+    "Das signierte Paket enthält das lesbare Original. Zum Teilen die Ausgabekopie extrahieren.",
+    "O pacote assinado inclui o original legível. Use Extrair para compartilhar a cópia emitida.",
+    "В подписанном пакете оригинал доступен для чтения. Для передачи извлеките выданную копию."
+  ],
+  "Verify can compare an issued file. Extract keeps its fingerprint. Clean restores the original. Encrypted exports need the signing key.": [
+    "「検証」で配布ファイルと照合できます。「抽出」は指紋を維持し、「復元」は原本を戻します。暗号化済みの場合は署名鍵が必要です。",
+    "검증으로 배포 파일을 비교합니다. 추출은 식별자를 유지하고 정리는 원본을 복원합니다. 암호화된 파일은 서명 키가 필요합니다.",
+    "Verificar compara la copia. Extraer conserva la huella y Limpiar restaura el original. Los paquetes cifrados requieren la clave de firma.",
+    "Vérifier compare la copie. Extraire conserve l’empreinte et Nettoyer restaure l’original. Le déchiffrement exige la clé de signature.",
+    "Prüfen vergleicht die Ausgabedatei. Extrahieren erhält den Fingerabdruck, Bereinigen stellt das Original wieder her. Für verschlüsselte Pakete ist der Signaturschlüssel nötig.",
+    "Verificar compara o arquivo emitido. Extrair mantém a marca e Limpar restaura o original. Pacotes criptografados exigem a chave de assinatura.",
+    "Проверка сравнивает копии. Извлечение сохраняет метку, очистка возвращает оригинал. Для зашифрованного пакета нужен ключ подписи."
+  ],
+  "Choose output location": [
+    "出力先を選択",
+    "출력 위치 선택",
+    "Elegir destino",
+    "Choisir la destination",
+    "Ausgabeort wählen",
+    "Escolher destino",
+    "Выбрать место сохранения"
+  ],
+  "Compare issued file (optional)": [
+    "配布ファイルと照合（任意）",
+    "배포 파일 비교(선택 사항)",
+    "Comparar la copia emitida (opcional)",
+    "Comparer la copie distribuée (facultatif)",
+    "Ausgabedatei vergleichen (optional)",
+    "Comparar arquivo emitido (opcional)",
+    "Сравнить с выданной копией (необязательно)"
+  ],
+  "Trust and privacy": [
+    "信頼とプライバシー",
+    "신뢰 및 개인정보",
+    "Confianza y privacidad",
+    "Confiance et confidentialité",
+    "Vertrauen und Datenschutz",
+    "Confiança e privacidade",
+    "Доверие и конфиденциальность"
+  ],
+  "Trusted public keys (JSON array)": [
+    "信頼する公開鍵（JSON 配列）",
+    "신뢰할 공개 키(JSON 배열)",
+    "Claves públicas de confianza (lista JSON)",
+    "Clés publiques de confiance (tableau JSON)",
+    "Vertrauenswürdige öffentliche Schlüssel (JSON-Array)",
+    "Chaves públicas confiáveis (lista JSON)",
+    "Доверенные открытые ключи (массив JSON)"
+  ],
+  "Show decrypted declarations in report": [
+    "復号した申告をレポートに表示",
+    "보고서에 복호화된 선언 표시",
+    "Mostrar declaraciones descifradas en el informe",
+    "Afficher les déclarations déchiffrées dans le rapport",
+    "Entschlüsselte Angaben im Bericht anzeigen",
+    "Mostrar declarações descriptografadas no relatório",
+    "Показать расшифрованные сведения в отчёте"
+  ],
+  "Mark and verify": [
+    "マークして検証",
+    "표시 및 검증",
+    "Marcar y verificar",
+    "Marquer et vérifier",
+    "Markieren und prüfen",
+    "Marcar e verificar",
+    "Пометить и проверить"
+  ],
+  "Extract issued copy": [
+    "配布用コピーを抽出",
+    "배포용 사본 추출",
+    "Extraer copia emitida",
+    "Extraire la copie distribuée",
+    "Ausgabekopie extrahieren",
+    "Extrair cópia emitida",
+    "Извлечь выданную копию"
+  ],
+  "Sign public receipt": [
+    "公開証明書に署名",
+    "공개 증명서 서명",
+    "Firmar comprobante público",
+    "Signer un justificatif public",
+    "Öffentlichen Nachweis signieren",
+    "Assinar comprovante público",
+    "Подписать открытое подтверждение"
+  ],
+  "Clean into a new copy": [
+    "新しいコピーに復元",
+    "새 사본으로 정리",
+    "Limpiar en otra copia",
+    "Créer une copie nettoyée",
+    "In neuer Kopie bereinigen",
+    "Limpar em uma nova cópia",
+    "Очистить в новой копии"
+  ],
+  "Software verification result": [
+    "ソフトウェアの検証結果",
+    "소프트웨어 검증 결과",
+    "Resultado de verificación del software",
+    "Résultat de la vérification du logiciel",
+    "Ergebnis der Softwareprüfung",
+    "Resultado da verificação do software",
+    "Результат проверки программы"
+  ],
+  "Valid signature from a pinned key": [
+    "署名が有効で、指定した公開鍵と一致します",
+    "서명이 유효하며 지정한 공개 키와 일치합니다",
+    "Firma válida con la clave fijada",
+    "Signature valide avec la clé épinglée",
+    "Gültige Signatur mit hinterlegtem Schlüssel",
+    "Assinatura válida com a chave fixada",
+    "Подпись верна и соответствует закреплённому ключу"
+  ],
+  "Valid signature matching the selected identity": [
+    "署名が有効で、選択した鍵と一致します",
+    "서명이 유효하며 선택한 키와 일치합니다",
+    "Firma válida de la identidad elegida",
+    "Signature valide correspondant à l’identité choisie",
+    "Gültige Signatur der gewählten Identität",
+    "Assinatura válida da identidade selecionada",
+    "Подпись верна и соответствует выбранному ключу"
+  ],
+  "Signature valid, publisher trust unconfirmed": [
+    "署名は有効ですが、発行者は未確認です",
+    "서명은 유효하며 발급자의 신뢰 여부는 미확인입니다",
+    "Firma válida, emisor sin confirmar",
+    "Signature valide, émetteur non confirmé",
+    "Signatur gültig, Herausgeber nicht bestätigt",
+    "Assinatura válida, emissor não confirmado",
+    "Подпись верна, издатель не подтверждён"
+  ],
+  "Only the ciphertext and outer signature were verified. Select the matching key to verify contents.": [
+    "暗号文と外部署名のみ確認済みです。内容の検証には対応する鍵を選択してください。",
+    "암호문과 외부 서명만 검증했습니다. 내용을 확인하려면 해당 키를 선택하세요.",
+    "Solo se verificaron el texto cifrado y la firma externa. Elige la clave correspondiente para verificar el contenido.",
+    "Seuls le contenu chiffré et la signature externe ont été vérifiés. Sélectionnez la clé correspondante pour vérifier le contenu.",
+    "Nur verschlüsselte Daten und äußere Signatur geprüft. Zum Prüfen des Inhalts den passenden Schlüssel wählen.",
+    "Apenas os dados criptografados e a assinatura externa foram verificados. Escolha a chave correspondente para conferir o conteúdo.",
+    "Проверены только шифротекст и внешняя подпись. Для проверки содержимого выберите соответствующий ключ."
+  ],
+  "Decrypted and verified both original and issued digests": [
+    "復号し、原本と配布用コピーの両方のハッシュを確認しました",
+    "복호화 후 원본과 배포 사본의 해시를 확인했습니다",
+    "Descifrado y verificación de ambos resúmenes completados",
+    "Déchiffrement et vérification des deux empreintes terminés",
+    "Entschlüsselt und beide Prüfsummen bestätigt",
+    "Dados descriptografados e os dois hashes verificados",
+    "Данные расшифрованы, хеши оригинала и копии проверены"
+  ],
+  "Original and issued digests verified": [
+    "原本と配布用コピーのハッシュを確認しました",
+    "원본과 배포 사본의 해시를 확인했습니다",
+    "Resúmenes del original y de la copia verificados",
+    "Empreintes de l’original et de la copie vérifiées",
+    "Prüfsummen von Original und Ausgabe bestätigt",
+    "Hashes do original e da cópia verificados",
+    "Хеши оригинала и выданной копии проверены"
+  ],
+  "Circuit fingerprint in package": [
+    "パッケージ内の回路指紋",
+    "패키지의 회로 식별자",
+    "Huella del circuito en el paquete",
+    "Empreinte du circuit dans le paquet",
+    "Schaltungsfingerabdruck im Paket",
+    "Impressão digital do circuito no pacote",
+    "Метка схемы в пакете"
+  ],
+  "Insufficient circuit capacity. Signature only.": [
+    "回路の容量が足りないため、署名のみです。",
+    "회로 공간이 부족해 서명만 추가했습니다.",
+    "Capacidad insuficiente en el circuito. Solo firma.",
+    "Capacité du circuit insuffisante. Signature seule.",
+    "Schaltung zu klein. Nur Signatur.",
+    "Circuito com capacidade insuficiente. Apenas assinatura.",
+    "Ёмкости схемы недостаточно. Только подпись."
+  ],
+  "Signature only. Issued bytes unchanged.": [
+    "署名のみ。配布ファイルのバイト列は原本と同じです。",
+    "서명만 적용했습니다. 배포 파일은 원본과 같습니다.",
+    "Solo firma. Los bytes de la copia no han cambiado.",
+    "Signature seule. Les octets distribués restent inchangés.",
+    "Nur Signatur. Ausgabedaten unverändert.",
+    "Apenas assinatura. Os bytes da cópia não mudaram.",
+    "Только подпись. Байты выданной копии не изменены."
+  ],
+  "Structure only. Use a signed package as input to compare an issued file.": [
+    "構造のみ確認しました。署名パッケージを入力して配布ファイルと照合してください。",
+    "구조만 확인했습니다. 서명 패키지를 선택하여 배포 파일과 비교하세요.",
+    "Solo estructura. Usa el paquete firmado para comparar el archivo emitido.",
+    "Structure seule. Sélectionnez le paquet signé pour comparer la copie distribuée.",
+    "Nur Struktur geprüft. Zum Vergleichen der Ausgabe das signierte Paket wählen.",
+    "Apenas estrutura. Selecione o pacote assinado para comparar a cópia.",
+    "Проверена только структура. Для сравнения с копией выберите подписанный пакет."
+  ],
+  "Issued file matches byte for byte": [
+    "配布ファイルがバイト単位で一致しました",
+    "배포 파일이 바이트 단위로 일치합니다",
+    "La copia coincide byte a byte",
+    "La copie correspond octet par octet",
+    "Ausgabedatei ist bytegenau identisch",
+    "A cópia corresponde byte por byte",
+    "Выданный файл совпадает побайтно"
+  ],
+  "Fingerprint resembles this copy, but the file changed. Verification failed.": [
+    "指紋は似ていますが、ファイルが変更されています。検証に失敗しました。",
+    "식별자는 비슷하지만 파일이 변경되어 검증에 실패했습니다.",
+    "La huella se parece, pero el archivo cambió. Verificación fallida.",
+    "L’empreinte est similaire, mais le fichier a changé. Échec de la vérification.",
+    "Ähnlicher Fingerabdruck, aber geänderte Datei. Prüfung fehlgeschlagen.",
+    "A marca é semelhante, mas o arquivo mudou. A verificação falhou.",
+    "Метка похожа, но файл изменён. Проверка не пройдена."
+  ],
+  "Issued file does not match. Verification failed.": [
+    "配布ファイルが一致しません。検証に失敗しました。",
+    "배포 파일이 달라 검증에 실패했습니다.",
+    "La copia no coincide. Verificación fallida.",
+    "La copie ne correspond pas. Échec de la vérification.",
+    "Ausgabedatei stimmt nicht überein. Prüfung fehlgeschlagen.",
+    "A cópia não corresponde. A verificação falhou.",
+    "Выданный файл не совпадает. Проверка не пройдена."
+  ],
+  "Public receipt signed. Share it with the issued copy.": [
+    "公開証明書に署名しました。配布用コピーと一緒に共有してください。",
+    "공개 증명서에 서명했습니다. 배포용 사본과 함께 공유하세요.",
+    "Comprobante firmado. Compártelo con la copia emitida.",
+    "Justificatif signé. Partagez-le avec la copie distribuée.",
+    "Öffentlicher Nachweis signiert. Zusammen mit der Ausgabekopie weitergeben.",
+    "Comprovante assinado. Compartilhe com a cópia emitida.",
+    "Подтверждение подписано. Передайте его вместе с выданной копией."
+  ],
+  "Only the receipt signature was verified. Choose the issued file to check its contents.": [
+    "証明書の署名のみ確認しました。配布ファイルを選択して内容を照合してください。",
+    "증명서 서명만 검증했습니다. 배포 파일을 선택해 내용을 확인하세요.",
+    "Solo se verificó la firma del comprobante. Elige la copia emitida para comprobar su contenido.",
+    "Seule la signature du justificatif a été vérifiée. Sélectionnez le fichier distribué pour vérifier son contenu.",
+    "Nur Nachweissignatur geprüft. Ausgabedatei zur Inhaltsprüfung auswählen.",
+    "Só a assinatura do comprovante foi verificada. Escolha a cópia para conferir o conteúdo.",
+    "Проверена только подпись подтверждения. Выберите выданный файл для сверки содержимого."
+  ],
+  "Restored the original and verified its digest": [
+    "原本を復元しハッシュを確認しました",
+    "원본을 복원하고 해시를 확인했습니다",
+    "Original restaurado y resumen verificado",
+    "Original restauré et empreinte vérifiée",
+    "Original wiederhergestellt und Prüfsumme bestätigt",
+    "Original restaurado e hash verificado",
+    "Оригинал восстановлен, хеш проверен"
+  ],
+  "Signed the entire build output. Save the JSON report to export a public receipt.": [
+    "ビルド成果物全体に署名しました。JSON レポートを保存すると公開証明書を出力できます。",
+    "전체 빌드 결과물에 서명했습니다. JSON 보고서를 저장해 공개 증명서를 내보내세요.",
+    "Se firmó el archivo compilado completo. Guarda el informe JSON para exportar el comprobante público.",
+    "Le fichier compilé entier est signé. Enregistrez le rapport JSON pour exporter le justificatif public.",
+    "Gesamte Build-Ausgabe signiert. JSON-Bericht speichern, um den öffentlichen Nachweis zu exportieren.",
+    "A saída completa da compilação foi assinada. Salve o relatório JSON para exportar o comprovante público.",
+    "Результат сборки подписан целиком. Сохраните отчёт JSON, чтобы экспортировать подтверждение."
+  ],
+  "AetherLang compiler (optional)": [
+    "AetherLang コンパイラ（任意）",
+    "AetherLang 컴파일러(선택 사항)",
+    "Compilador AetherLang (opcional)",
+    "Compilateur AetherLang (facultatif)",
+    "AetherLang-Compiler (optional)",
+    "Compilador AetherLang (opcional)",
+    "Компилятор AetherLang (необязательно)"
   ]
 }

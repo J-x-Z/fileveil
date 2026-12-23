@@ -11,6 +11,10 @@ pub enum SoftwareCommand {
     Inspect(SoftwareArguments),
     /// Detect known software watermark packets and structural evidence
     Detect(SoftwareArguments),
+    /// Export the verified issued asset from a signed .fva package
+    Extract(SoftwareArguments),
+    /// Sign a public .fvap receipt for the issued bytes without sharing the original
+    Proof(SoftwareArguments),
     /// Compile or transform an explicitly selected source or IR into a marked copy
     Mark(SoftwareArguments),
     /// Remove a known structural carrier or rebuild from an unmarked reference
@@ -83,6 +87,11 @@ pub struct SoftwareArguments {
     trusted_keys: Option<PathBuf>,
     #[arg(long)]
     disclose_private: bool,
+    #[arg(
+        long,
+        help = "Encrypt an Aether package for the local signing identity during Mark"
+    )]
+    encrypt: bool,
 }
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -91,6 +100,7 @@ pub enum Mode {
     Ir,
     Source,
     Structure,
+    Aether,
 }
 impl From<Mode> for SoftwareMode {
     fn from(mode: Mode) -> Self {
@@ -99,6 +109,7 @@ impl From<Mode> for SoftwareMode {
             Mode::Ir => Self::Ir,
             Mode::Source => Self::Source,
             Mode::Structure => Self::Structure,
+            Mode::Aether => Self::Aether,
         }
     }
 }
@@ -146,6 +157,8 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
     let (action, arguments) = match command {
         SoftwareCommand::Inspect(args) => (SoftwareAction::Inspect, args),
         SoftwareCommand::Detect(args) => (SoftwareAction::Detect, args),
+        SoftwareCommand::Extract(args) => (SoftwareAction::Extract, args),
+        SoftwareCommand::Proof(args) => (SoftwareAction::Proof, args),
         SoftwareCommand::Mark(args) => (SoftwareAction::Mark, args),
         SoftwareCommand::Clean(args) => (SoftwareAction::Clean, args),
         SoftwareCommand::Verify(args) => (SoftwareAction::Verify, args),
@@ -156,8 +169,20 @@ pub fn run(command: &SoftwareCommand, cli: &super::Cli, limits: &Limits) -> Resu
     };
     let request = SoftwareRequest {
         action,
+        encrypt: arguments.encrypt,
         mode: arguments.mode.map(Into::into).unwrap_or_else(|| {
-            if matches!(
+            let ext = arguments
+                .input
+                .extension()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if matches!(action, SoftwareAction::Extract | SoftwareAction::Proof)
+                || arguments.encrypt
+                || matches!(ext.as_str(), "fva" | "fvap" | "aqi" | "adk")
+            {
+                SoftwareMode::Aether
+            } else if matches!(
                 action,
                 SoftwareAction::Mark | SoftwareAction::BuildPlugin | SoftwareAction::Lab
             ) {

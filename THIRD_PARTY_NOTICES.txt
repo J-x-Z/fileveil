@@ -4,8 +4,17 @@ This inventory covers registry packages in Cargo.lock across build and target co
 The accompanying assets/licenses directory preserves published license and attribution texts.
 Supplemental upstream texts record their exact retrieval source in assets/licenses/index.json.
 
-Cargo.lock SHA-256 25ac099c3d678fdd07a0277469c461e4063f25484c7cec13cba66be4699f3311
+Cargo.lock SHA-256 86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80a40
 Registry package count 647
+
+Optional native AetherLang integration
+AetherLang 0.3.2 standard library, including QISA, quantum simulation and device image validation
+Source https://github.com/J-x-Z/AetherLang/tree/e90c481d191238ab9f68f3486958ff2990b16ade
+Copyright 2026 J-x-Z
+License Apache-2.0
+License text assets/licenses/external-aetherlang/LICENSE-APACHE
+The aether Cargo feature compiles selected standard library routines into the native engine.
+The AetherLang compiler and GPU drivers are not bundled.
 
 Font notices
 assets/fonts/Inter-OFL.txt

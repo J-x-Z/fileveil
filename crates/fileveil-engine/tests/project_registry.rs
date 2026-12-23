@@ -233,10 +233,21 @@ fn uppercase_camera_assets_use_real_structure_marking_and_source_versions_are_sc
 #[test]
 #[ignore = "Requires explicitly selected native LLVM toolchain and FileVeil pass plugin"]
 fn native_compiler_registry_publishes_authenticated_artifacts_and_reuses_unchanged_versions() {
+    run_compiler_registry_case(CompilerBackend::ClangSource,"main.c",b"#include <stdio.h>\nint transform(int x) { return x * 3 + 7; }\nint main(int argc, char **argv) { (void)argv; printf(\"%d\\n\", transform(argc)); return 0; }\n");
+}
+#[test]
+#[ignore = "Requires native AetherLang SDK, LLVM and the FileVeil pass"]
+fn native_aether_registry_verifies_and_skips_an_unchanged_compiler_target() {
+    run_compiler_registry_case(
+        CompilerBackend::AetherSource,
+        "main.aeth",
+        b"fn main(argc:i32,argv:**u8)->i32 {if argc<1{return 7;}return 0;}\n",
+    );
+}
+fn run_compiler_registry_case(backend: CompilerBackend, entry: &str, original: &[u8]) {
     let fixture = Fixture::new();
     fixture.init();
-    let source = fixture.source.join("main.c");
-    let original=b"#include <stdio.h>\nint transform(int x) { return x * 3 + 7; }\nint main(int argc, char **argv) { (void)argv; printf(\"%d\\n\", transform(argc)); return 0; }\n";
+    let source = fixture.source.join(entry);
     fs::write(&source, original).unwrap();
     let id = fixture.add();
     let mut update = fixture.request(RegistryAction::Update);
@@ -247,9 +258,9 @@ fn native_compiler_registry_publishes_authenticated_artifacts_and_reuses_unchang
     });
     update.compiler = Some(RegistryCompilerConfig {
         targets: vec![RegistryCompilerTarget {
-            input: "main.c".into(),
+            input: entry.into(),
             output: PathBuf::from("bin").join(format!("example{}", std::env::consts::EXE_SUFFIX)),
-            backend: CompilerBackend::ClangSource,
+            backend,
         }],
         llvm_directory: Some(
             std::env::var_os("FILEVEIL_LLVM_DIR")
@@ -293,5 +304,3 @@ fn native_compiler_registry_publishes_authenticated_artifacts_and_reuses_unchang
     assert_eq!(fixture.execute(verify).result, Outcome::VerifiedWithinScope);
     assert_eq!(fs::read(source).unwrap(), original);
 }
-
-// FVPROV1 11776 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI5NjU1Yjg0NjJkMGIwMzQwNTFiMDkzOWM1MWFmZWY4NDk0NzQ5ODg0M2NjMDZhY2QzZjA1YTgzNDRlYjFmNDcwIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvdGVzdHMvcHJvamVjdF9yZWdpc3RyeS5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6IjZjMjliZDk0ODZiODFmYjE2ZGIyODBjZTUyYTVhZjhlNTZhNTE0MGYxM2I3OGJhMTZjMzBhMDZhNDk0NWE4YWYzMjk3YmI1ZjIxYjUzNGYzMTBlMGNiNDg5NzMyNjVhNTc2ZDI0NGVmNmNkZDQ4N2MwYTE5NzA4MDZhMmIxZjA3In1dfV0= FVPROV1-END

@@ -77,7 +77,7 @@ pub(super) fn load_key(request: &SoftwareRequest) -> Result<Option<SigningKey>> 
         .transpose()
 }
 
-fn derive(key: &SigningKey, label: &[u8]) -> Zeroizing<[u8; 32]> {
+pub(super) fn derive(key: &SigningKey, label: &[u8]) -> Zeroizing<[u8; 32]> {
     type HmacSha256 = Hmac<sha2_v11::Sha256>;
     let seed = key.secret_seed();
     let mut extract =
@@ -356,5 +356,3 @@ mod tests {
         assert!(inspect(&signing::canonical(&envelope).unwrap(), None, &[], false).is_err());
     }
 }
-
-// FVPROV1 13008 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhZDMwZWEyZGZjZWQ2NjI2M2VlNmMwMGQwNjY2MjgzMmQ1MTJjZTBlZjI2YjE1NDQwMTE4NjNiMmM2NWY1ZmVjIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xNSIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvc3JjL3NvZnR3YXJlL3BhY2tldC5ycyJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6IjY3ZWZkZGQ3NTM5NzcxYzRlN2VlOTg5MGQwZDQ2OTNhYjJiYTA0M2JiOGJkOGM5YzA0NDdlN2Q1Y2M1YTQ3Yjc2NTUxMDc0YWRkNjVlNDQ2NzdjYjc5ZjNlZjY5MzFlNGFmMmQwMzY2MGQ3NzlkN2VlNzE4NTllOGRkYzE1YzA2In1dfV0= FVPROV1-END

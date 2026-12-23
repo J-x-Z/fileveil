@@ -13,6 +13,9 @@ use std::{
     time::Duration,
 };
 
+#[path = "aether_package.rs"]
+mod aether_package;
+
 fn timeout(request: &SoftwareRequest) -> Result<Duration> {
     if !(1..=3600).contains(&request.timeout_seconds) {
         return Err(Error::Input(
@@ -127,6 +130,33 @@ fn publish_bytes(
     limits: &Limits,
     executable: bool,
 ) -> Result<()> {
+    publish_with_policy(
+        input,
+        output,
+        original,
+        bytes,
+        report,
+        limits,
+        Publication {
+            executable,
+            attributes: &original.attributes,
+        },
+    )
+}
+
+struct Publication<'a> {
+    executable: bool,
+    attributes: &'a [os::Attribute],
+}
+fn publish_with_policy(
+    input: &Path,
+    output: &Path,
+    original: &Snapshot,
+    bytes: &[u8],
+    report: &mut Report,
+    limits: &Limits,
+    policy: Publication<'_>,
+) -> Result<()> {
     if !original.unchanged(input, limits)? {
         return Err(Error::Verification(
             "Original software input changed during processing".into(),
@@ -147,9 +177,9 @@ fn publish_bytes(
         .flush()
         .map_err(|_| Error::Io("Could not flush software output".into()))?;
     ensure_new_artifact(&original.file, temporary.as_file())?;
-    os::write(temporary.as_file(), temporary.path(), &original.attributes)?;
+    os::write(temporary.as_file(), temporary.path(), policy.attributes)?;
     #[cfg(unix)]
-    if executable {
+    if policy.executable {
         use std::os::unix::fs::PermissionsExt;
         temporary
             .as_file()
@@ -157,9 +187,12 @@ fn publish_bytes(
             .map_err(|_| Error::Io("Could not set generated executable permissions".into()))?;
     }
     #[cfg(not(unix))]
-    let _ = executable;
-    let staged = Snapshot::open(temporary.path(), limits)?;
-    if staged.bytes != bytes || staged.attributes != original.attributes {
+    let _ = policy.executable;
+    let mut staged = Snapshot::open(temporary.path(), limits)?;
+    let equal = staged.bytes == bytes && staged.attributes == policy.attributes;
+    // Staged bytes can be a decrypted owner's source copy.
+    zeroize::Zeroize::zeroize(&mut staged.bytes);
+    if !equal {
         return Err(Error::Verification(
             "Generated software publication changed bytes or security attributes".into(),
         ));
@@ -187,6 +220,32 @@ pub(super) fn run(
     let duration = timeout(request)?;
     tools::check_cancel(cancelled)?;
     validate_arguments(request)?;
+    if request.mode == SoftwareMode::Aether {
+        let mut bounded = limits.clone();
+        bounded.max_file_bytes = bounded.max_file_bytes.min(aether_package::MAX_TOTAL);
+        let mut original = Snapshot::open(&request.input_path, &bounded)?;
+        let mut report = base_report(request, &original);
+        let result = aether_package::run(request, limits, cancelled, &original, &mut report)
+            .and_then(|()| original.unchanged(&request.input_path, &bounded));
+        zeroize::Zeroize::zeroize(&mut original.bytes);
+        if !result? {
+            return Err(Error::Verification(
+                "Aether input changed during the operation".into(),
+            ));
+        }
+        report.integrity.original_unchanged = Some(true);
+        return Ok(report);
+    }
+    if request.encrypt
+        || matches!(
+            request.action,
+            SoftwareAction::Extract | SoftwareAction::Proof
+        )
+    {
+        return Err(Error::Input(
+            "Encryption, Proof and Extract require Aether package mode".into(),
+        ));
+    }
     if request.action == SoftwareAction::BuildPlugin {
         return build_plugin(request, duration, cancelled);
     }
@@ -286,7 +345,9 @@ pub(super) fn run(
             work.path(),
             &mut report,
         )?,
-        SoftwareAction::BuildPlugin => unreachable!(),
+        SoftwareAction::BuildPlugin | SoftwareAction::Extract | SoftwareAction::Proof => {
+            unreachable!()
+        }
     }
     if !original.unchanged(&request.input_path, limits)? {
         return Err(Error::Verification(
@@ -980,6 +1041,10 @@ fn mark(
             "authenticated_compiler_carrier_with_optional_supplied_native_test_vectors".into();
         (bytes, true)
     };
+    if aether_extension(&request.input_path).is_some() {
+        details_mut(report)["aether_receipt"] =
+            aether_package::build_receipt(executable, &bytes, &prepared.bytes, &key)?;
+    }
     report.warnings.push("The experimental witness is independently removable from controlled IR. Resistance to a determined program rewrite and general behavioral equivalence remain unproven".into());
     publish_bytes(
         &request.input_path,
