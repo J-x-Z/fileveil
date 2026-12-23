@@ -4,8 +4,8 @@ This inventory covers registry packages in Cargo.lock across build and target co
 The accompanying assets/licenses directory preserves published license and attribution texts.
 Supplemental upstream texts record their exact retrieval source in assets/licenses/index.json.
 
-Cargo.lock SHA-256 86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80a40
-Registry package count 647
+Cargo.lock SHA-256 17993b4a37790dd6bdac652397a8757bb49b2fd72db5a62e0de3afb4ddf81693
+Registry package count 643
 
 Optional native AetherLang integration
 AetherLang 0.3.3 and 0.3.2 standard library, including QISA, quantum simulation and device image validation
@@ -655,13 +655,13 @@ Upstream source https://github.com/tokio-rs/bytes
 Attribution Carl Lerche <me@carllerche.com>, Sean McArthur <sean@seanmonstar.com>
 License text assets/licenses/bytes-1.12.1/LICENSE
 
-c2pa 0.91.11
+c2pa 0.92.10
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/c2pa/0.91.11
+Package source https://crates.io/crates/c2pa/0.92.10
 Upstream source https://github.com/contentauth/c2pa-rs
 Attribution Maurice Fisher <mfisher@adobe.com>, Gavin Peacock <gpeacock@adobe.com>, Eric Scouten <scouten@adobe.com>, Leonard Rosenthol <lrosenth@adobe.com>, Dave Kozma <dkozma@adobe.com>, Dylan Ross <dyross@adobe.com>
-License text assets/licenses/c2pa-0.91.11/LICENSE-APACHE
-License text assets/licenses/c2pa-0.91.11/LICENSE-MIT
+License text assets/licenses/c2pa-0.92.10/LICENSE-APACHE
+License text assets/licenses/c2pa-0.92.10/LICENSE-MIT
 
 c2pa_cbor 0.78.2
 Declared license MIT OR Apache-2.0
@@ -1084,19 +1084,12 @@ License text assets/licenses/cursor-icon-1.2.0/LICENSE-APACHE
 License text assets/licenses/cursor-icon-1.2.0/LICENSE-MIT
 License text assets/licenses/cursor-icon-1.2.0/LICENSE-ZLIB
 
-curve25519-dalek 4.1.3
+curve25519-dalek 5.1.0
 Declared license BSD-3-Clause
-Package source https://crates.io/crates/curve25519-dalek/4.1.3
+Package source https://crates.io/crates/curve25519-dalek/5.1.0
 Upstream source https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek
 Attribution Isis Lovecruft <isis@patternsinthevoid.net>, Henry de Valence <hdevalence@hdevalence.ca>
-License text assets/licenses/curve25519-dalek-4.1.3/LICENSE
-
-curve25519-dalek 5.0.0
-Declared license BSD-3-Clause
-Package source https://crates.io/crates/curve25519-dalek/5.0.0
-Upstream source https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek
-Attribution Isis Lovecruft <isis@patternsinthevoid.net>, Henry de Valence <hdevalence@hdevalence.ca>
-License text assets/licenses/curve25519-dalek-5.0.0/LICENSE
+License text assets/licenses/curve25519-dalek-5.1.0/LICENSE
 
 curve25519-dalek-derive 0.1.1
 Declared license MIT/Apache-2.0
@@ -1265,13 +1258,13 @@ Attribution RustCrypto Developers
 License text assets/licenses/ecb-0.2.1/LICENSE-APACHE
 License text assets/licenses/ecb-0.2.1/LICENSE-MIT
 
-ecdsa 0.17.0
+ecdsa 0.17.1
 Declared license Apache-2.0 OR MIT
-Package source https://crates.io/crates/ecdsa/0.17.0
+Package source https://crates.io/crates/ecdsa/0.17.1
 Upstream source https://github.com/RustCrypto/signatures
 Attribution RustCrypto Developers
-License text assets/licenses/ecdsa-0.17.0/LICENSE-APACHE
-License text assets/licenses/ecdsa-0.17.0/LICENSE-MIT
+License text assets/licenses/ecdsa-0.17.1/LICENSE-APACHE
+License text assets/licenses/ecdsa-0.17.1/LICENSE-MIT
 
 ecolor 0.37.0
 Declared license MIT OR Apache-2.0
@@ -1281,14 +1274,6 @@ Attribution Emil Ernerfeldt <emil.ernerfeldt@gmail.com>, Andreas Reich <reichand
 License text assets/licenses/ecolor-0.37.0/LICENSE-APACHE
 License text assets/licenses/ecolor-0.37.0/LICENSE-MIT
 
-ed25519 2.2.3
-Declared license Apache-2.0 OR MIT
-Package source https://crates.io/crates/ed25519/2.2.3
-Upstream source https://github.com/RustCrypto/signatures/tree/master/ed25519
-Attribution RustCrypto Developers
-License text assets/licenses/ed25519-2.2.3/LICENSE-APACHE
-License text assets/licenses/ed25519-2.2.3/LICENSE-MIT
-
 ed25519 3.0.0
 Declared license Apache-2.0 OR MIT
 Package source https://crates.io/crates/ed25519/3.0.0
@@ -1296,13 +1281,6 @@ Upstream source https://github.com/RustCrypto/signatures
 Attribution RustCrypto Developers
 License text assets/licenses/ed25519-3.0.0/LICENSE-APACHE
 License text assets/licenses/ed25519-3.0.0/LICENSE-MIT
-
-ed25519-dalek 2.2.0
-Declared license BSD-3-Clause
-Package source https://crates.io/crates/ed25519-dalek/2.2.0
-Upstream source https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek
-Attribution isis lovecruft <isis@patternsinthevoid.net>, Tony Arcieri <bascule@gmail.com>, Michael Rosenberg <michael@mrosenberg.pub>
-License text assets/licenses/ed25519-dalek-2.2.0/LICENSE
 
 ed25519-dalek 3.0.0
 Declared license BSD-3-Clause
@@ -1519,17 +1497,6 @@ Attribution Sean Bowe <ewillbefull@gmail.com>, Jack Grigg <thestr4d@gmail.com>
 License text assets/licenses/ff-0.14.0/LICENSE-APACHE
 License text assets/licenses/ff-0.14.0/LICENSE-MIT
 
-fiat-crypto 0.2.9
-Declared license MIT OR Apache-2.0 OR BSD-1-Clause
-Package source https://crates.io/crates/fiat-crypto/0.2.9
-Upstream source https://github.com/mit-plv/fiat-crypto
-Attribution Fiat Crypto library authors <jgross@mit.edu>
-License text assets/licenses/fiat-crypto-0.2.9/AUTHORS
-License text assets/licenses/fiat-crypto-0.2.9/COPYRIGHT
-License text assets/licenses/fiat-crypto-0.2.9/LICENSE-APACHE
-License text assets/licenses/fiat-crypto-0.2.9/LICENSE-BSD-1
-License text assets/licenses/fiat-crypto-0.2.9/LICENSE-MIT
-
 fiat-crypto 0.3.0
 Declared license MIT OR Apache-2.0 OR BSD-1-Clause
 Package source https://crates.io/crates/fiat-crypto/0.3.0
@@ -1609,13 +1576,13 @@ Attribution Steven Fackler <sfackler@gmail.com>
 License text assets/licenses/foreign-types-shared-0.3.1/LICENSE-APACHE
 License text assets/licenses/foreign-types-shared-0.3.1/LICENSE-MIT
 
-form_urlencoded 1.2.2
+form_urlencoded 1.2.3
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/form_urlencoded/1.2.2
+Package source https://crates.io/crates/form_urlencoded/1.2.3
 Upstream source https://github.com/servo/rust-url
 Attribution The rust-url developers
-License text assets/licenses/form_urlencoded-1.2.2/LICENSE-APACHE
-License text assets/licenses/form_urlencoded-1.2.2/LICENSE-MIT
+License text assets/licenses/form_urlencoded-1.2.3/LICENSE-APACHE
+License text assets/licenses/form_urlencoded-1.2.3/LICENSE-MIT
 
 funty 2.0.0
 Declared license MIT
@@ -2749,13 +2716,13 @@ Attribution RustCrypto Developers, Frank Denis <github@pureftpd.org>
 License text assets/licenses/p384-0.14.0/LICENSE-APACHE
 License text assets/licenses/p384-0.14.0/LICENSE-MIT
 
-p521 0.14.0
+p521 0.14.1
 Declared license Apache-2.0 OR MIT
-Package source https://crates.io/crates/p521/0.14.0
+Package source https://crates.io/crates/p521/0.14.1
 Upstream source https://github.com/RustCrypto/elliptic-curves
 Attribution RustCrypto Developers
-License text assets/licenses/p521-0.14.0/LICENSE-APACHE
-License text assets/licenses/p521-0.14.0/LICENSE-MIT
+License text assets/licenses/p521-0.14.1/LICENSE-APACHE
+License text assets/licenses/p521-0.14.1/LICENSE-MIT
 
 parking 2.2.1
 Declared license Apache-2.0 OR MIT
@@ -2887,12 +2854,12 @@ Upstream source https://github.com/taiki-e/pin-project
 License text assets/licenses/pin-project-internal-1.1.13/LICENSE-APACHE
 License text assets/licenses/pin-project-internal-1.1.13/LICENSE-MIT
 
-pin-project-lite 0.2.17
+pin-project-lite 0.2.19
 Declared license Apache-2.0 OR MIT
-Package source https://crates.io/crates/pin-project-lite/0.2.17
+Package source https://crates.io/crates/pin-project-lite/0.2.19
 Upstream source https://github.com/taiki-e/pin-project-lite
-License text assets/licenses/pin-project-lite-0.2.17/LICENSE-APACHE
-License text assets/licenses/pin-project-lite-0.2.17/LICENSE-MIT
+License text assets/licenses/pin-project-lite-0.2.19/LICENSE-APACHE
+License text assets/licenses/pin-project-lite-0.2.19/LICENSE-MIT
 
 piper 0.2.5
 Declared license MIT OR Apache-2.0
@@ -3571,13 +3538,13 @@ Attribution Thomas Keh
 License text assets/licenses/send_wrapper-0.6.0/LICENSE-APACHE.txt
 License text assets/licenses/send_wrapper-0.6.0/LICENSE-MIT.txt
 
-serde 1.0.229
+serde 1.0.230
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/serde/1.0.229
+Package source https://crates.io/crates/serde/1.0.230
 Upstream source https://github.com/serde-rs/serde
 Attribution Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
-License text assets/licenses/serde-1.0.229/LICENSE-APACHE
-License text assets/licenses/serde-1.0.229/LICENSE-MIT
+License text assets/licenses/serde-1.0.230/LICENSE-APACHE
+License text assets/licenses/serde-1.0.230/LICENSE-MIT
 
 serde-transcode 1.1.1
 Declared license MIT/Apache-2.0
@@ -3602,28 +3569,28 @@ Attribution David Tolnay <dtolnay@gmail.com>
 License text assets/licenses/serde_bytes-0.11.19/LICENSE-APACHE
 License text assets/licenses/serde_bytes-0.11.19/LICENSE-MIT
 
-serde_core 1.0.229
+serde_core 1.0.230
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/serde_core/1.0.229
+Package source https://crates.io/crates/serde_core/1.0.230
 Upstream source https://github.com/serde-rs/serde
 Attribution Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
-License text assets/licenses/serde_core-1.0.229/LICENSE-APACHE
-License text assets/licenses/serde_core-1.0.229/LICENSE-MIT
+License text assets/licenses/serde_core-1.0.230/LICENSE-APACHE
+License text assets/licenses/serde_core-1.0.230/LICENSE-MIT
 
-serde_derive 1.0.229
+serde_derive 1.0.230
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/serde_derive/1.0.229
+Package source https://crates.io/crates/serde_derive/1.0.230
 Upstream source https://github.com/serde-rs/serde
 Attribution Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
-License text assets/licenses/serde_derive-1.0.229/LICENSE-APACHE
-License text assets/licenses/serde_derive-1.0.229/LICENSE-MIT
+License text assets/licenses/serde_derive-1.0.230/LICENSE-APACHE
+License text assets/licenses/serde_derive-1.0.230/LICENSE-MIT
 
-serde_json 1.0.154
+serde_json 1.0.157
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/serde_json/1.0.154
+Package source https://crates.io/crates/serde_json/1.0.157
 Upstream source https://github.com/serde-rs/json
-License text assets/licenses/serde_json-1.0.154/LICENSE-APACHE
-License text assets/licenses/serde_json-1.0.154/LICENSE-MIT
+License text assets/licenses/serde_json-1.0.157/LICENSE-APACHE
+License text assets/licenses/serde_json-1.0.157/LICENSE-MIT
 
 serde_repr 0.1.21
 Declared license MIT OR Apache-2.0
@@ -4225,13 +4192,13 @@ Attribution RustCrypto Developers
 License text assets/licenses/universal-hash-0.6.1/LICENSE-APACHE
 License text assets/licenses/universal-hash-0.6.1/LICENSE-MIT
 
-url 2.5.8
+url 2.5.9
 Declared license MIT OR Apache-2.0
-Package source https://crates.io/crates/url/2.5.8
+Package source https://crates.io/crates/url/2.5.9
 Upstream source https://github.com/servo/rust-url
 Attribution The rust-url developers
-License text assets/licenses/url-2.5.8/LICENSE-APACHE
-License text assets/licenses/url-2.5.8/LICENSE-MIT
+License text assets/licenses/url-2.5.9/LICENSE-APACHE
+License text assets/licenses/url-2.5.9/LICENSE-MIT
 
 utf8-decode 1.0.1
 Declared license MIT/Apache-2.0
@@ -4964,12 +4931,12 @@ Upstream source https://github.com/unicode-org/icu4x
 Attribution Manish Goregaokar <manishsmail@gmail.com>
 License text assets/licenses/zerovec-derive-0.11.7/LICENSE
 
-zip 9.5.1
+zip 9.10.1
 Declared license MIT
-Package source https://crates.io/crates/zip/9.5.1
+Package source https://crates.io/crates/zip/9.10.1
 Upstream source https://github.com/zip-rs/zip2
 Attribution Mathijs van de Nes <git@mathijs.vd-nes.nl>, Marli Frost <marli@frost.red>, Ryan Levick <ryan.levick@gmail.com>, Chris Hennick <hennickc@amazon.com>
-License text assets/licenses/zip-9.5.1/LICENSE
+License text assets/licenses/zip-9.10.1/LICENSE
 
 zlib-rs 0.6.8
 Declared license Zlib

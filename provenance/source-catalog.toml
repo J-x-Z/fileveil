@@ -48,8 +48,8 @@ marked = false
 
 [[files]]
 path = "Cargo.lock"
-sha256 = "86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80a40"
-size_bytes = 167300
+sha256 = "17993b4a37790dd6bdac652397a8757bb49b2fd72db5a62e0de3afb4ddf81693"
+size_bytes = 166113
 marked = false
 
 [[files]]
@@ -78,8 +78,8 @@ marked = false
 
 [[files]]
 path = "THIRD_PARTY_NOTICES.txt"
-sha256 = "123c2aa9f26e77d872dce78abb635e669820d8a8405b0586338b55935b1433ed"
-size_bytes = 212033
+sha256 = "4c68b784d40e7ca09b77a1fa8adb22d22f21616326fce401a93df2b2a19098dd"
+size_bytes = 210401
 marked = false
 
 [[files]]
@@ -1337,13 +1337,13 @@ size_bytes = 1055
 marked = false
 
 [[files]]
-path = "assets/licenses/c2pa-0.91.11/LICENSE-APACHE"
+path = "assets/licenses/c2pa-0.92.10/LICENSE-APACHE"
 sha256 = "86bdd5dafab77451044b6fd6d2efab23e3410ce658eb097f04c04f4f54aed62f"
 size_bytes = 11335
 marked = false
 
 [[files]]
-path = "assets/licenses/c2pa-0.91.11/LICENSE-MIT"
+path = "assets/licenses/c2pa-0.92.10/LICENSE-MIT"
 sha256 = "89375a50de90d2dcaa04406086da832ad452ebcaf6ab402ef3d51b8401a67c71"
 size_bytes = 1083
 marked = false
@@ -1961,15 +1961,9 @@ size_bytes = 844
 marked = false
 
 [[files]]
-path = "assets/licenses/curve25519-dalek-4.1.3/LICENSE"
-sha256 = "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f"
-size_bytes = 3362
-marked = false
-
-[[files]]
-path = "assets/licenses/curve25519-dalek-5.0.0/LICENSE"
-sha256 = "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4"
-size_bytes = 1559
+path = "assets/licenses/curve25519-dalek-5.1.0/LICENSE"
+sha256 = "9a4eec2812a40c48df5d728f1829c7ca081178ff4baad9ba2c5ff424bf656077"
+size_bytes = 1634
 marked = false
 
 [[files]]
@@ -2201,13 +2195,13 @@ size_bytes = 1065
 marked = false
 
 [[files]]
-path = "assets/licenses/ecdsa-0.17.0/LICENSE-APACHE"
+path = "assets/licenses/ecdsa-0.17.1/LICENSE-APACHE"
 sha256 = "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
 size_bytes = 10846
 marked = false
 
 [[files]]
-path = "assets/licenses/ecdsa-0.17.0/LICENSE-MIT"
+path = "assets/licenses/ecdsa-0.17.1/LICENSE-MIT"
 sha256 = "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466"
 size_bytes = 1070
 marked = false
@@ -2225,18 +2219,6 @@ size_bytes = 1092
 marked = false
 
 [[files]]
-path = "assets/licenses/ed25519-2.2.3/LICENSE-APACHE"
-sha256 = "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
-size_bytes = 10846
-marked = false
-
-[[files]]
-path = "assets/licenses/ed25519-2.2.3/LICENSE-MIT"
-sha256 = "b3470648aff02beb36d7a53240fc9260ed80ed93bd43bace6b67d7ef7336ee33"
-size_bytes = 1070
-marked = false
-
-[[files]]
 path = "assets/licenses/ed25519-3.0.0/LICENSE-APACHE"
 sha256 = "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
 size_bytes = 10846
@@ -2246,12 +2228,6 @@ marked = false
 path = "assets/licenses/ed25519-3.0.0/LICENSE-MIT"
 sha256 = "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466"
 size_bytes = 1070
-marked = false
-
-[[files]]
-path = "assets/licenses/ed25519-dalek-2.2.0/LICENSE"
-sha256 = "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3"
-size_bytes = 1497
 marked = false
 
 [[files]]
@@ -2645,36 +2621,6 @@ size_bytes = 1076
 marked = false
 
 [[files]]
-path = "assets/licenses/fiat-crypto-0.2.9/AUTHORS"
-sha256 = "ad74c036a6afaedc418fed65f171c877c2f74a4c70938a03930aa11c98a20508"
-size_bytes = 648
-marked = false
-
-[[files]]
-path = "assets/licenses/fiat-crypto-0.2.9/COPYRIGHT"
-sha256 = "6c935d087a2992d0f092665400a2fa99c98db58d96fbe29368f8f48182bed9aa"
-size_bytes = 375
-marked = false
-
-[[files]]
-path = "assets/licenses/fiat-crypto-0.2.9/LICENSE-APACHE"
-sha256 = "9eacbcb81be660840c714a560a9d65ba07913db98dd4baf969f78dd499fdd60f"
-size_bytes = 638
-marked = false
-
-[[files]]
-path = "assets/licenses/fiat-crypto-0.2.9/LICENSE-BSD-1"
-sha256 = "0c1240e29b4a2c528bcc3ccc38a98b1dba5e3e6b465da910208935f082e2ced6"
-size_bytes = 1153
-marked = false
-
-[[files]]
-path = "assets/licenses/fiat-crypto-0.2.9/LICENSE-MIT"
-sha256 = "0034712d5e97a4f5b900a160a5c19d582b740d8e0638b4e44fd07e7b492dcd13"
-size_bytes = 1119
-marked = false
-
-[[files]]
 path = "assets/licenses/fiat-crypto-0.3.0/AUTHORS"
 sha256 = "ad74c036a6afaedc418fed65f171c877c2f74a4c70938a03930aa11c98a20508"
 size_bytes = 648
@@ -2801,13 +2747,13 @@ size_bytes = 1072
 marked = false
 
 [[files]]
-path = "assets/licenses/form_urlencoded-1.2.2/LICENSE-APACHE"
+path = "assets/licenses/form_urlencoded-1.2.3/LICENSE-APACHE"
 sha256 = "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
 size_bytes = 10847
 marked = false
 
 [[files]]
-path = "assets/licenses/form_urlencoded-1.2.2/LICENSE-MIT"
+path = "assets/licenses/form_urlencoded-1.2.3/LICENSE-MIT"
 sha256 = "20c7855c364d57ea4c97889a5e8d98470a9952dade37bd9248b9a54431670e5e"
 size_bytes = 1072
 marked = false
@@ -3342,8 +3288,8 @@ marked = false
 
 [[files]]
 path = "assets/licenses/index.json"
-sha256 = "e5aa57644e5c6e373bffbdf20038aa7c3f85b6bae5f09b3b0c58a48e22afe3d5"
-size_bytes = 501012
+sha256 = "b18a5a5a560287ecabe96f6e251fcc3482942dcbe13b00e6093a6a72e9f74929"
+size_bytes = 497491
 marked = false
 
 [[files]]
@@ -4421,13 +4367,13 @@ size_bytes = 1070
 marked = false
 
 [[files]]
-path = "assets/licenses/p521-0.14.0/LICENSE-APACHE"
+path = "assets/licenses/p521-0.14.1/LICENSE-APACHE"
 sha256 = "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
 size_bytes = 10849
 marked = false
 
 [[files]]
-path = "assets/licenses/p521-0.14.0/LICENSE-MIT"
+path = "assets/licenses/p521-0.14.1/LICENSE-MIT"
 sha256 = "d8c4ab431f20da8452c9a217084163822e5fd9d134e1343903c929f2859fc8fd"
 size_bytes = 1070
 marked = false
@@ -4625,13 +4571,13 @@ size_bytes = 1023
 marked = false
 
 [[files]]
-path = "assets/licenses/pin-project-lite-0.2.17/LICENSE-APACHE"
+path = "assets/licenses/pin-project-lite-0.2.19/LICENSE-APACHE"
 sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
 size_bytes = 10174
 marked = false
 
 [[files]]
-path = "assets/licenses/pin-project-lite-0.2.17/LICENSE-MIT"
+path = "assets/licenses/pin-project-lite-0.2.19/LICENSE-MIT"
 sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
 size_bytes = 1023
 marked = false
@@ -5681,13 +5627,13 @@ size_bytes = 1023
 marked = false
 
 [[files]]
-path = "assets/licenses/serde-1.0.229/LICENSE-APACHE"
+path = "assets/licenses/serde-1.0.230/LICENSE-APACHE"
 sha256 = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
 size_bytes = 9723
 marked = false
 
 [[files]]
-path = "assets/licenses/serde-1.0.229/LICENSE-MIT"
+path = "assets/licenses/serde-1.0.230/LICENSE-MIT"
 sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
 size_bytes = 1023
 marked = false
@@ -5723,37 +5669,37 @@ size_bytes = 1023
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_core-1.0.229/LICENSE-APACHE"
+path = "assets/licenses/serde_core-1.0.230/LICENSE-APACHE"
 sha256 = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
 size_bytes = 9723
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_core-1.0.229/LICENSE-MIT"
+path = "assets/licenses/serde_core-1.0.230/LICENSE-MIT"
 sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
 size_bytes = 1023
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_derive-1.0.229/LICENSE-APACHE"
+path = "assets/licenses/serde_derive-1.0.230/LICENSE-APACHE"
 sha256 = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
 size_bytes = 9723
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_derive-1.0.229/LICENSE-MIT"
+path = "assets/licenses/serde_derive-1.0.230/LICENSE-MIT"
 sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
 size_bytes = 1023
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_json-1.0.154/LICENSE-APACHE"
+path = "assets/licenses/serde_json-1.0.157/LICENSE-APACHE"
 sha256 = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
 size_bytes = 9723
 marked = false
 
 [[files]]
-path = "assets/licenses/serde_json-1.0.154/LICENSE-MIT"
+path = "assets/licenses/serde_json-1.0.157/LICENSE-MIT"
 sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
 size_bytes = 1023
 marked = false
@@ -6647,13 +6593,13 @@ size_bytes = 1070
 marked = false
 
 [[files]]
-path = "assets/licenses/url-2.5.8/LICENSE-APACHE"
+path = "assets/licenses/url-2.5.9/LICENSE-APACHE"
 sha256 = "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
 size_bytes = 10847
 marked = false
 
 [[files]]
-path = "assets/licenses/url-2.5.8/LICENSE-MIT"
+path = "assets/licenses/url-2.5.9/LICENSE-MIT"
 sha256 = "b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5"
 size_bytes = 1072
 marked = false
@@ -7709,7 +7655,7 @@ size_bytes = 2195
 marked = false
 
 [[files]]
-path = "assets/licenses/zip-9.5.1/LICENSE"
+path = "assets/licenses/zip-9.10.1/LICENSE"
 sha256 = "58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79"
 size_bytes = 1085
 marked = false
@@ -7884,8 +7830,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/Cargo.toml"
-sha256 = "f8b78955f751a7d123bcf74e48cf5ff1c82f42a0628f7da62a07db2e1e8f6b24"
-size_bytes = 2704
+sha256 = "5db960172ec988aa9ddf2f5d4d104c0e1861fb05b2ed9200a9d83945356318d5"
+size_bytes = 2706
 marked = true
 
 [[files]]
@@ -8106,8 +8052,8 @@ marked = true
 
 [[files]]
 path = "crates/fileveil-engine/src/provenance.rs"
-sha256 = "b2dbde72200919263f459635755893f8bccb830b5d95da184baeb790df98c09e"
-size_bytes = 43052
+sha256 = "d7562b5daba483fb5e7bdb0da5bf5ee11b5285fbc08bf234b4f3592dd9c15a96"
+size_bytes = 43056
 marked = true
 
 [[files]]
@@ -8826,7 +8772,7 @@ marked = false
 
 [[files]]
 path = "docs/FORMAT_SUPPORT.md"
-sha256 = "9d8d3bb8b805b1078f5d46269f10454f9fbcb319032aeb0e7722e9f31faf9bd3"
+sha256 = "d122c5f888cafe442eed100d5582496831aeb084500868e673084c45450f2375"
 size_bytes = 13020
 marked = false
 
@@ -9628,4 +9574,4 @@ sha256 = "ca3937f947b87a979384155fb2e17b72ca70a2bc7750d220c8e74e957ed03213"
 size_bytes = 17301
 marked = true
 
-# FVPROV1 281176 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiJhOTNkNjhjNDc2MTMzNDdlYjBhNDQ2MjAwZTIzMjJmZjllMzg4OWQ3OTA3YTJjM2RjZGFiYjQ2OGUxODYzNWVkIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLXRyZWUifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiI3ZWIxZmM1N2FlYjgzZmFjMjcyZGYzYzUwNGFmMDA0OWYwNTM4ZmM0MWVjNzE2NjAzZjNlYmMwM2E5MjQzYmQ4MGY0OGRiZWNlOThhMDg2ZDUwMGM5MmJlYTQ5NWEwNmQxMDYzNGQ5ZTUwNTk1ZWE0ODFmZDc4ZTcwZTFiMmYwNyJ9XX1d FVPROV1-END
+# FVPROV1 279611 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI2OWUxZTU5ZGUzODg1YmUzODkxZjkzYWFmNGY5NjZiNzUxNGFmZTYxYTBlYjlkNDg0YTA4NGUyZTRjMzZiYzdiIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlLXRyZWUifSwic2lnbmF0dXJlcyI6W3sia2V5X2lkIjoiOTllYTYzZWZjY2ZkMGZkYmQ2OGUxNmVkOGYwM2QzMzdmMTVlYzJlNGE2YTNkNjRlMTFkNzE0ZWExZTU0MjUzMyIsInB1YmxpY19rZXlfaGV4IjoiYWRiM2UxN2NkMTJmOTU2ZDAwNzBlMTY2M2Y1MzE1MzdmY2VkZjczMDhkMDE2NThmZWE0NTZmZWVhOGY3ZmJjNSIsInNpZ25hdHVyZV9oZXgiOiIyNGM4OGIxYTdlMTUwMzBmNmJkM2MyMDI1NzI5ZTYyNTI0ZmViNTk0YzA0OWYzMzNkMDllZTQ1ODVmYjhkYTUxNjJhMmYwMGFjMDY0MTIxODVlODkxMGE5NWRiZGJjYjc0MDdhMDEyODU4M2Y0YWI2MDU4ZjYyNjgwNTliZDUwNCJ9XX1d FVPROV1-END

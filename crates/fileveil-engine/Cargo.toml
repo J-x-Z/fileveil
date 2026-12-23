@@ -15,7 +15,7 @@ cc = { version = "=1.11.1", optional = true }
 glob = "=0.3.4"
 goblin = "=0.10.7"
 chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc"] }
-ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std", "fast", "zeroize"] }
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["alloc", "fast", "zeroize"] }
 getrandom = "=0.2.17"
 zeroize = "=1.9.1"
 sha2.workspace = true
@@ -32,7 +32,7 @@ image.workspace = true
 tempfile.workspace = true
 serde_json.workspace = true
 serde.workspace = true
-c2pa = { version = "=0.91.11", default-features = false, features = ["rust_native_crypto", "file_io", "pdf", "unstable_plain_text", "unstable_structured_text"] }
+c2pa = { version = "=0.92.10", default-features = false, features = ["rust_native_crypto", "file_io", "pdf", "unstable_plain_text", "unstable_structured_text"] }
 x509-parser = "0.18.1"
 unicode-normalization = "0.1.26"
 [target.'cfg(unix)'.dependencies]
@@ -41,4 +41,4 @@ libc = "0.2"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Storage_FileSystem", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization"] }
 
-# FVPROV1 1443 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI0YzJlYmY2NzJiZTIwODEyMDk5OTY4YzNlMjQ5MDBjYzRkNTllOGY4MTVlYTA1ZGI3MzJmMWJmMDE2YTg0Yzk4IiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvQ2FyZ28udG9tbCJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6ImMwNWNhNmY3NTA2ZmJkMjVlOGI2YWZmNDAzNmQ4MTc4Yzc3NWM2MDQxNmU5YmUwMWE4M2Q2MmRhZWQ3NjEwYjAxMTE1Mzc1ZjcxZTc5MmQ1ZGRhMjc3NDg3NWYyNTFjZDc4NjY1YmQ2YzczZDk4MWEzYmFmMWEwMjE1MWE3ZTA1In1dfV0= FVPROV1-END
+# FVPROV1 1445 W3siYm9keSI6eyJhY3Rvcl9rZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwiYWxnb3JpdGhtIjoiRWQyNTUxOSIsImF1dGhvciI6IkoteC1aL0ZpbGVWZWlsIiwiY29udGVudF9zaGEyNTYiOiI1NTg3NGRhMTFlZjA5NzgyNGJmZWY5ZGU4MmQ3NDQyODhlZDBkMzRmZmYyODJiYzRiNTdjMDE0NzRhM2FjZjNjIiwiY29weV9pZCI6InYwLjcuMC1iZXRhLjEiLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMyIsImVkaXRpb24iOiJiZXRhIiwiaXNzdWVyX3BvbGljeSI6bnVsbCwia2luZCI6ImNyZWF0ZSIsIm1vZGUiOiJzZWxmX3NpZ24iLCJwYXJlbnRfdmVyc2lvbiI6bnVsbCwicHJldmlvdXNfcmVjb3JkX3NoYTI1NiI6bnVsbCwic2NoZW1hIjoiZmlsZXZlaWwucHJvdmVuYW5jZS5zaWduYXR1cmUudjIiLCJzZXF1ZW5jZSI6MCwidHJhbnNmZXJfdG9fa2V5X2lkIjpudWxsLCJ2ZXJzaW9uIjoidjAuNy4wLWJldGEuMSIsIndvcmtfaWQiOiJodHRwczovL2dpdGh1Yi5jb20vSi14LVovZmlsZXZlaWwvc291cmNlL2NyYXRlcy9maWxldmVpbC1lbmdpbmUvQ2FyZ28udG9tbCJ9LCJzaWduYXR1cmVzIjpbeyJrZXlfaWQiOiI5OWVhNjNlZmNjZmQwZmRiZDY4ZTE2ZWQ4ZjAzZDMzN2YxNWVjMmU0YTZhM2Q2NGUxMWQ3MTRlYTFlNTQyNTMzIiwicHVibGljX2tleV9oZXgiOiJhZGIzZTE3Y2QxMmY5NTZkMDA3MGUxNjYzZjUzMTUzN2ZjZWRmNzMwOGQwMTY1OGZlYTQ1NmZlZWE4ZjdmYmM1Iiwic2lnbmF0dXJlX2hleCI6IjFhZDkyNDFhZTY0Zjc1OGJmNTM4OWRlMTMwNzUzODM0MzAzMzI3Y2E5NGFkOGMwNGM1MTk0YmYxY2RlZGM4Yzk0N2IzNWY2Yzk4MzdhNjk5M2ZmNTQ3OWY4ZTRjYTlkYWVkNGE2YzhlNTUyNTEyZmQzOTc0ZmU3Y2JiZmNhODBkIn1dfV0= FVPROV1-END

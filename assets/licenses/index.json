@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-12-23",
-  "cargo_lock_sha256": "86663230c83dabe5db8df0d1c31bdec3ca817f5ba66fa1f3678100d6d6e80a40",
+  "cargo_lock_sha256": "17993b4a37790dd6bdac652397a8757bb49b2fd72db5a62e0de3afb4ddf81693",
   "registry_packages": [
     {
       "name": "abnf",
@@ -1806,7 +1806,7 @@
     },
     {
       "name": "c2pa",
-      "version": "0.91.11",
+      "version": "0.92.10",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "Maurice Fisher <mfisher@adobe.com>",
@@ -1816,23 +1816,23 @@
         "Dave Kozma <dkozma@adobe.com>",
         "Dylan Ross <dyross@adobe.com>"
       ],
-      "crate_url": "https://crates.io/crates/c2pa/0.91.11",
+      "crate_url": "https://crates.io/crates/c2pa/0.92.10",
       "repository": "https://github.com/contentauth/c2pa-rs",
       "files": [
         {
-          "path": "assets/licenses/c2pa-0.91.11/LICENSE-APACHE",
-          "origin": "https://raw.githubusercontent.com/contentauth/c2pa-rs/7bb32d67b984af5cff064ead2a3a538e696ef70d/LICENSE-APACHE",
+          "path": "assets/licenses/c2pa-0.92.10/LICENSE-APACHE",
+          "origin": "https://raw.githubusercontent.com/contentauth/c2pa-rs/a8df737e34b1f0dd7ff7d2ef1304ca873a05e239/LICENSE-APACHE",
           "sha256": "86bdd5dafab77451044b6fd6d2efab23e3410ce658eb097f04c04f4f54aed62f"
         },
         {
-          "path": "assets/licenses/c2pa-0.91.11/LICENSE-MIT",
-          "origin": "https://raw.githubusercontent.com/contentauth/c2pa-rs/7bb32d67b984af5cff064ead2a3a538e696ef70d/LICENSE-MIT",
+          "path": "assets/licenses/c2pa-0.92.10/LICENSE-MIT",
+          "origin": "https://raw.githubusercontent.com/contentauth/c2pa-rs/a8df737e34b1f0dd7ff7d2ef1304ca873a05e239/LICENSE-MIT",
           "sha256": "89375a50de90d2dcaa04406086da832ad452ebcaf6ab402ef3d51b8401a67c71"
         }
       ],
       "supplemental_source": {
         "repository": "contentauth/c2pa-rs",
-        "ref": "7bb32d67b984af5cff064ead2a3a538e696ef70d",
+        "ref": "a8df737e34b1f0dd7ff7d2ef1304ca873a05e239",
         "pinned": true,
         "errors": []
       }
@@ -2997,37 +2997,19 @@
     },
     {
       "name": "curve25519-dalek",
-      "version": "4.1.3",
+      "version": "5.1.0",
       "license": "BSD-3-Clause",
       "authors": [
         "Isis Lovecruft <isis@patternsinthevoid.net>",
         "Henry de Valence <hdevalence@hdevalence.ca>"
       ],
-      "crate_url": "https://crates.io/crates/curve25519-dalek/4.1.3",
+      "crate_url": "https://crates.io/crates/curve25519-dalek/5.1.0",
       "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
       "files": [
         {
-          "path": "assets/licenses/curve25519-dalek-4.1.3/LICENSE",
+          "path": "assets/licenses/curve25519-dalek-5.1.0/LICENSE",
           "origin": "published_crate",
-          "sha256": "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f"
-        }
-      ]
-    },
-    {
-      "name": "curve25519-dalek",
-      "version": "5.0.0",
-      "license": "BSD-3-Clause",
-      "authors": [
-        "Isis Lovecruft <isis@patternsinthevoid.net>",
-        "Henry de Valence <hdevalence@hdevalence.ca>"
-      ],
-      "crate_url": "https://crates.io/crates/curve25519-dalek/5.0.0",
-      "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
-      "files": [
-        {
-          "path": "assets/licenses/curve25519-dalek-5.0.0/LICENSE",
-          "origin": "published_crate",
-          "sha256": "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4"
+          "sha256": "9a4eec2812a40c48df5d728f1829c7ca081178ff4baad9ba2c5ff424bf656077"
         }
       ]
     },
@@ -3502,21 +3484,21 @@
     },
     {
       "name": "ecdsa",
-      "version": "0.17.0",
+      "version": "0.17.1",
       "license": "Apache-2.0 OR MIT",
       "authors": [
         "RustCrypto Developers"
       ],
-      "crate_url": "https://crates.io/crates/ecdsa/0.17.0",
+      "crate_url": "https://crates.io/crates/ecdsa/0.17.1",
       "repository": "https://github.com/RustCrypto/signatures",
       "files": [
         {
-          "path": "assets/licenses/ecdsa-0.17.0/LICENSE-APACHE",
+          "path": "assets/licenses/ecdsa-0.17.1/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
         },
         {
-          "path": "assets/licenses/ecdsa-0.17.0/LICENSE-MIT",
+          "path": "assets/licenses/ecdsa-0.17.1/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466"
         }
@@ -3559,28 +3541,6 @@
     },
     {
       "name": "ed25519",
-      "version": "2.2.3",
-      "license": "Apache-2.0 OR MIT",
-      "authors": [
-        "RustCrypto Developers"
-      ],
-      "crate_url": "https://crates.io/crates/ed25519/2.2.3",
-      "repository": "https://github.com/RustCrypto/signatures/tree/master/ed25519",
-      "files": [
-        {
-          "path": "assets/licenses/ed25519-2.2.3/LICENSE-APACHE",
-          "origin": "published_crate",
-          "sha256": "78779d420019e6b4630376af8e86b6b335ee8a2f89ede6e0411e0469a326aaa4"
-        },
-        {
-          "path": "assets/licenses/ed25519-2.2.3/LICENSE-MIT",
-          "origin": "published_crate",
-          "sha256": "b3470648aff02beb36d7a53240fc9260ed80ed93bd43bace6b67d7ef7336ee33"
-        }
-      ]
-    },
-    {
-      "name": "ed25519",
       "version": "3.0.0",
       "license": "Apache-2.0 OR MIT",
       "authors": [
@@ -3598,25 +3558,6 @@
           "path": "assets/licenses/ed25519-3.0.0/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "9aa4f92bfcde293ebeca9e2379fa18d1d61f000977da144c7b74c2986c9b6466"
-        }
-      ]
-    },
-    {
-      "name": "ed25519-dalek",
-      "version": "2.2.0",
-      "license": "BSD-3-Clause",
-      "authors": [
-        "isis lovecruft <isis@patternsinthevoid.net>",
-        "Tony Arcieri <bascule@gmail.com>",
-        "Michael Rosenberg <michael@mrosenberg.pub>"
-      ],
-      "crate_url": "https://crates.io/crates/ed25519-dalek/2.2.0",
-      "repository": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek",
-      "files": [
-        {
-          "path": "assets/licenses/ed25519-dalek-2.2.0/LICENSE",
-          "origin": "published_crate",
-          "sha256": "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3"
         }
       ]
     },
@@ -4304,43 +4245,6 @@
     },
     {
       "name": "fiat-crypto",
-      "version": "0.2.9",
-      "license": "MIT OR Apache-2.0 OR BSD-1-Clause",
-      "authors": [
-        "Fiat Crypto library authors <jgross@mit.edu>"
-      ],
-      "crate_url": "https://crates.io/crates/fiat-crypto/0.2.9",
-      "repository": "https://github.com/mit-plv/fiat-crypto",
-      "files": [
-        {
-          "path": "assets/licenses/fiat-crypto-0.2.9/AUTHORS",
-          "origin": "published_crate",
-          "sha256": "ad74c036a6afaedc418fed65f171c877c2f74a4c70938a03930aa11c98a20508"
-        },
-        {
-          "path": "assets/licenses/fiat-crypto-0.2.9/COPYRIGHT",
-          "origin": "published_crate",
-          "sha256": "6c935d087a2992d0f092665400a2fa99c98db58d96fbe29368f8f48182bed9aa"
-        },
-        {
-          "path": "assets/licenses/fiat-crypto-0.2.9/LICENSE-APACHE",
-          "origin": "published_crate",
-          "sha256": "9eacbcb81be660840c714a560a9d65ba07913db98dd4baf969f78dd499fdd60f"
-        },
-        {
-          "path": "assets/licenses/fiat-crypto-0.2.9/LICENSE-BSD-1",
-          "origin": "published_crate",
-          "sha256": "0c1240e29b4a2c528bcc3ccc38a98b1dba5e3e6b465da910208935f082e2ced6"
-        },
-        {
-          "path": "assets/licenses/fiat-crypto-0.2.9/LICENSE-MIT",
-          "origin": "published_crate",
-          "sha256": "0034712d5e97a4f5b900a160a5c19d582b740d8e0638b4e44fd07e7b492dcd13"
-        }
-      ]
-    },
-    {
-      "name": "fiat-crypto",
       "version": "0.3.0",
       "license": "MIT OR Apache-2.0 OR BSD-1-Clause",
       "authors": [
@@ -4563,21 +4467,21 @@
     },
     {
       "name": "form_urlencoded",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "The rust-url developers"
       ],
-      "crate_url": "https://crates.io/crates/form_urlencoded/1.2.2",
+      "crate_url": "https://crates.io/crates/form_urlencoded/1.2.3",
       "repository": "https://github.com/servo/rust-url",
       "files": [
         {
-          "path": "assets/licenses/form_urlencoded-1.2.2/LICENSE-APACHE",
+          "path": "assets/licenses/form_urlencoded-1.2.3/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         },
         {
-          "path": "assets/licenses/form_urlencoded-1.2.2/LICENSE-MIT",
+          "path": "assets/licenses/form_urlencoded-1.2.3/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "20c7855c364d57ea4c97889a5e8d98470a9952dade37bd9248b9a54431670e5e"
         }
@@ -7898,21 +7802,21 @@
     },
     {
       "name": "p521",
-      "version": "0.14.0",
+      "version": "0.14.1",
       "license": "Apache-2.0 OR MIT",
       "authors": [
         "RustCrypto Developers"
       ],
-      "crate_url": "https://crates.io/crates/p521/0.14.0",
+      "crate_url": "https://crates.io/crates/p521/0.14.1",
       "repository": "https://github.com/RustCrypto/elliptic-curves",
       "files": [
         {
-          "path": "assets/licenses/p521-0.14.0/LICENSE-APACHE",
+          "path": "assets/licenses/p521-0.14.1/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
         },
         {
-          "path": "assets/licenses/p521-0.14.0/LICENSE-MIT",
+          "path": "assets/licenses/p521-0.14.1/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "d8c4ab431f20da8452c9a217084163822e5fd9d134e1343903c929f2859fc8fd"
         }
@@ -8278,19 +8182,19 @@
     },
     {
       "name": "pin-project-lite",
-      "version": "0.2.17",
+      "version": "0.2.19",
       "license": "Apache-2.0 OR MIT",
       "authors": [],
-      "crate_url": "https://crates.io/crates/pin-project-lite/0.2.17",
+      "crate_url": "https://crates.io/crates/pin-project-lite/0.2.19",
       "repository": "https://github.com/taiki-e/pin-project-lite",
       "files": [
         {
-          "path": "assets/licenses/pin-project-lite-0.2.17/LICENSE-APACHE",
+          "path": "assets/licenses/pin-project-lite-0.2.19/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
         },
         {
-          "path": "assets/licenses/pin-project-lite-0.2.17/LICENSE-MIT",
+          "path": "assets/licenses/pin-project-lite-0.2.19/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         }
@@ -10223,22 +10127,22 @@
     },
     {
       "name": "serde",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "Erick Tryzelaar <erick.tryzelaar@gmail.com>",
         "David Tolnay <dtolnay@gmail.com>"
       ],
-      "crate_url": "https://crates.io/crates/serde/1.0.229",
+      "crate_url": "https://crates.io/crates/serde/1.0.230",
       "repository": "https://github.com/serde-rs/serde",
       "files": [
         {
-          "path": "assets/licenses/serde-1.0.229/LICENSE-APACHE",
+          "path": "assets/licenses/serde-1.0.230/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         },
         {
-          "path": "assets/licenses/serde-1.0.229/LICENSE-MIT",
+          "path": "assets/licenses/serde-1.0.230/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         }
@@ -10307,22 +10211,22 @@
     },
     {
       "name": "serde_core",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "Erick Tryzelaar <erick.tryzelaar@gmail.com>",
         "David Tolnay <dtolnay@gmail.com>"
       ],
-      "crate_url": "https://crates.io/crates/serde_core/1.0.229",
+      "crate_url": "https://crates.io/crates/serde_core/1.0.230",
       "repository": "https://github.com/serde-rs/serde",
       "files": [
         {
-          "path": "assets/licenses/serde_core-1.0.229/LICENSE-APACHE",
+          "path": "assets/licenses/serde_core-1.0.230/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         },
         {
-          "path": "assets/licenses/serde_core-1.0.229/LICENSE-MIT",
+          "path": "assets/licenses/serde_core-1.0.230/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         }
@@ -10330,22 +10234,22 @@
     },
     {
       "name": "serde_derive",
-      "version": "1.0.229",
+      "version": "1.0.230",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "Erick Tryzelaar <erick.tryzelaar@gmail.com>",
         "David Tolnay <dtolnay@gmail.com>"
       ],
-      "crate_url": "https://crates.io/crates/serde_derive/1.0.229",
+      "crate_url": "https://crates.io/crates/serde_derive/1.0.230",
       "repository": "https://github.com/serde-rs/serde",
       "files": [
         {
-          "path": "assets/licenses/serde_derive-1.0.229/LICENSE-APACHE",
+          "path": "assets/licenses/serde_derive-1.0.230/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         },
         {
-          "path": "assets/licenses/serde_derive-1.0.229/LICENSE-MIT",
+          "path": "assets/licenses/serde_derive-1.0.230/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         }
@@ -10353,19 +10257,19 @@
     },
     {
       "name": "serde_json",
-      "version": "1.0.154",
+      "version": "1.0.157",
       "license": "MIT OR Apache-2.0",
       "authors": [],
-      "crate_url": "https://crates.io/crates/serde_json/1.0.154",
+      "crate_url": "https://crates.io/crates/serde_json/1.0.157",
       "repository": "https://github.com/serde-rs/json",
       "files": [
         {
-          "path": "assets/licenses/serde_json-1.0.154/LICENSE-APACHE",
+          "path": "assets/licenses/serde_json-1.0.157/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
         },
         {
-          "path": "assets/licenses/serde_json-1.0.154/LICENSE-MIT",
+          "path": "assets/licenses/serde_json-1.0.157/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
         }
@@ -12050,21 +11954,21 @@
     },
     {
       "name": "url",
-      "version": "2.5.8",
+      "version": "2.5.9",
       "license": "MIT OR Apache-2.0",
       "authors": [
         "The rust-url developers"
       ],
-      "crate_url": "https://crates.io/crates/url/2.5.8",
+      "crate_url": "https://crates.io/crates/url/2.5.9",
       "repository": "https://github.com/servo/rust-url",
       "files": [
         {
-          "path": "assets/licenses/url-2.5.8/LICENSE-APACHE",
+          "path": "assets/licenses/url-2.5.9/LICENSE-APACHE",
           "origin": "published_crate",
           "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
         },
         {
-          "path": "assets/licenses/url-2.5.8/LICENSE-MIT",
+          "path": "assets/licenses/url-2.5.9/LICENSE-MIT",
           "origin": "published_crate",
           "sha256": "b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5"
         }
@@ -14069,7 +13973,7 @@
     },
     {
       "name": "zip",
-      "version": "9.5.1",
+      "version": "9.10.1",
       "license": "MIT",
       "authors": [
         "Mathijs van de Nes <git@mathijs.vd-nes.nl>",
@@ -14077,11 +13981,11 @@
         "Ryan Levick <ryan.levick@gmail.com>",
         "Chris Hennick <hennickc@amazon.com>"
       ],
-      "crate_url": "https://crates.io/crates/zip/9.5.1",
+      "crate_url": "https://crates.io/crates/zip/9.10.1",
       "repository": "https://github.com/zip-rs/zip2",
       "files": [
         {
-          "path": "assets/licenses/zip-9.5.1/LICENSE",
+          "path": "assets/licenses/zip-9.10.1/LICENSE",
           "origin": "published_crate",
           "sha256": "58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79"
         }
